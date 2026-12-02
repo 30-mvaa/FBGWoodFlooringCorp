@@ -115,9 +115,37 @@ footer b{display:block;color:var(--ink);margin-bottom:8px}footer a{display:block
 .hero-proof>div{display:flex;align-items:center;gap:12px;font-size:14px;line-height:1.35}
 .hero-proof>i{height:48px;width:1px;background:rgba(239,194,68,.8);display:block}
 .proof-icon{color:#e8b638;font-size:34px;line-height:1}
-.hero-visual{position:relative;min-height:650px;width:100%;overflow:hidden}
-.hero-visual:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(7,20,45,.28) 0%,rgba(7,20,45,.10) 8%,transparent 25%)}
-.hero-photo{display:block;width:100%;height:100%;min-height:650px;max-width:none;object-fit:cover;object-position:center 68%;opacity:1;filter:none}
+.hero-visual{
+    position:relative;
+    min-height:450px;
+    width:100%;
+    overflow:hidden;
+    margin:auto;
+}
+.hero-visual:before{
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:1;
+    pointer-events:none;
+    background:linear-gradient(
+        90deg,
+        rgba(7,20,45,.28) 0%,
+        rgba(7,20,45,.10) 8%,
+        transparent 25%
+    );
+}
+.hero-photo{
+    display:block;
+    width:100%;
+    height:100%;
+    min-height:450px;
+    max-width:none;
+    object-fit:cover;
+    object-position:center 0%;
+    opacity:5;
+    filter:none;
+}
 .hero-premium+.saw{display:none}
 @media(max-width:1050px){.hero2.hero-premium{grid-template-columns:1fr 1fr;min-height:590px}.hero-copy{padding:64px 28px 105px 32px}.hero-visual,.hero-photo{min-height:590px}.hero-premium h1{font-size:clamp(54px,7vw,82px)}.hero-proof{gap:12px}.hero-proof>div{font-size:12px;gap:8px}.proof-icon{font-size:28px}}
 @media(max-width:760px){.hero2.hero-premium{grid-template-columns:1fr;min-height:0}.hero-copy{padding:58px 24px 38px}.hero-premium h1{font-size:clamp(58px,13vw,88px)}.hero-premium .sub2{font-size:18px}.hero-eyebrow{font-size:11px;letter-spacing:.2em}.hero-eyebrow span{width:64px}.hero-actions{gap:12px;flex-direction:column;align-items:stretch}.hero-actions a{width:100%;min-height:54px}.hero-proof{justify-content:space-between;gap:8px;margin-top:28px}.hero-proof>div{font-size:11px;gap:6px}.hero-proof>i{height:38px}.proof-icon{font-size:24px}.hero-visual{min-height:390px;height:390px}.hero-photo{min-height:390px;object-position:center 70%}.hero-visual:before{background:linear-gradient(0deg,rgba(4,10,24,.25),transparent 55%)}.hero-premium:after{height:62px;bottom:-38px;border-top-width:5px}}
