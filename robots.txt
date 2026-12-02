@@ -1,2 +1,9 @@
+# Allow public search crawlers to discover the website.
+User-agent: OAI-SearchBot
+Allow: /
+
+# Keep the public website crawlable by other search engines.
 User-agent: *
 Allow: /
+
+# Add the sitemap URL after the production domain is confirmed.
