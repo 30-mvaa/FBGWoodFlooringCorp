@@ -1,0 +1,48 @@
+/* ===== Services: modern bilingual interactive cards ===== */
+#services{position:relative;overflow:visible}
+#services .services-heading{max-width:900px;margin-bottom:34px}
+#services .services-eyebrow{display:inline-flex;align-items:center;gap:10px;margin:0 0 13px;color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.2em}
+#services .services-eyebrow:before{content:"";width:28px;height:2px;background:var(--gold)}
+#services .services-heading h2{max-width:820px;margin:0 0 14px;color:var(--ink);font-size:clamp(30px,4vw,48px);line-height:1.08;letter-spacing:-.04em}
+#services .services-heading .lead{max-width:760px;margin:0;color:var(--mut);font-size:clamp(16px,1.35vw,19px);line-height:1.7}
+#services .services-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+#services .service-card{position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0;min-height:236px;padding:25px 25px 22px;text-align:left;color:var(--ink);background:linear-gradient(145deg,#fff 0%,#fbfcff 100%);border:1px solid #e1e7f2;border-radius:14px;box-shadow:0 5px 18px rgba(14,35,78,.035);font:inherit;cursor:pointer;overflow:hidden;transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease,background .28s ease}
+#services .service-card:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--gold);transform:scaleY(0);transform-origin:bottom;transition:transform .28s ease}
+#services .service-card:hover,#services .service-card:focus-visible{transform:translateY(-5px);border-color:rgba(31,86,201,.3);background:#fff;box-shadow:0 16px 36px rgba(14,35,78,.1)}
+#services .service-card:hover:before,#services .service-card:focus-visible:before{transform:scaleY(1)}
+#services .service-card:focus-visible{outline:3px solid rgba(31,86,201,.25);outline-offset:3px}
+#services .service-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+#services .service-icon{display:block;width:39px;height:39px;padding:8px;color:var(--blue);background:rgba(31,86,201,.075);border-radius:10px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;transition:transform .28s ease,background .28s ease,color .28s ease}
+#services .service-card:hover .service-icon{transform:scale(1.08) rotate(-3deg);background:var(--blue);color:#fff}
+#services .service-arrow{display:grid;place-items:center;width:30px;height:30px;border:1px solid #e5eaf4;border-radius:50%;color:#8792ac;font-size:16px;transition:transform .25s ease,color .25s ease,border-color .25s ease}
+#services .service-card:hover .service-arrow{transform:translate(2px,-2px);color:var(--blue);border-color:rgba(31,86,201,.35)}
+#services .service-card-title{display:block;margin:0 0 9px;font-size:clamp(18px,1.45vw,21px);font-weight:750;line-height:1.28;letter-spacing:-.025em}
+#services .service-card-description{display:block;color:var(--mut);font-size:15px;line-height:1.65}
+#services .service-card-more{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:18px;color:var(--blue);font-size:13px;font-weight:750;letter-spacing:.01em}
+#services .service-card-more span{transition:transform .2s ease}
+#services .service-card:hover .service-card-more span{transform:translateX(4px)}
+.service-dialog{width:min(780px,calc(100% - 32px));max-width:none;max-height:min(88vh,780px);padding:0;border:1px solid rgba(255,255,255,.6);border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 28px 90px rgba(3,10,29,.3);overflow:auto}
+.service-dialog::backdrop{background:rgba(4,10,28,.72);backdrop-filter:blur(5px)}
+.service-dialog-shell{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);min-height:390px}
+.service-dialog-close{position:absolute;z-index:3;top:13px;right:13px;width:38px;height:38px;border:1px solid rgba(255,255,255,.45);border-radius:50%;background:rgba(5,8,19,.58);color:#fff;font-size:25px;line-height:1;cursor:pointer}
+.service-dialog-close:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.service-dialog-media{position:relative;min-height:390px;background:linear-gradient(145deg,#0b1b3b,#1d3d77);overflow:hidden}
+.service-dialog-media img{display:block;width:100%;height:100%;min-height:390px;object-fit:cover}
+.service-media-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;color:#e8edfb;text-align:center;font-size:14px;background:radial-gradient(circle at 50% 40%,rgba(50,100,190,.35),transparent 52%),linear-gradient(145deg,#08152e,#17366a)}
+.service-media-icon{display:grid;place-items:center;width:78px;height:78px;border:1px solid rgba(240,207,107,.5);border-radius:18px;color:var(--gold2)}
+.service-media-icon svg{width:42px;height:42px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.service-dialog-content{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:42px 34px}
+.service-dialog-label{margin-bottom:13px;color:#a47a19;font-size:11px;font-weight:800;letter-spacing:.18em}
+.service-dialog-content h3{margin:0 0 14px;font-size:clamp(25px,3vw,34px);line-height:1.13;letter-spacing:-.035em}
+.service-dialog-content p{margin:0;color:var(--mut);font-size:16px;line-height:1.7}
+.service-dialog-cta{display:inline-flex;align-items:center;gap:10px;margin-top:27px}
+@media(max-width:900px){#services .services-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}#services .service-card{min-height:220px;padding:22px}}
+@media(max-width:620px){#services .services-heading{margin-bottom:25px}#services .services-grid{grid-template-columns:1fr;gap:12px}#services .service-card{min-height:0;padding:20px 21px}#services .service-card-top{margin-bottom:16px}#services .service-icon{width:36px;height:36px}#services .service-card-more{padding-top:13px}.service-dialog{width:calc(100% - 22px);max-height:90vh;border-radius:15px}.service-dialog-shell{grid-template-columns:1fr}.service-dialog-media{min-height:220px;max-height:240px}.service-dialog-media img{min-height:220px;height:220px}.service-dialog-content{padding:27px 23px 25px}.service-dialog-content h3{font-size:27px}.service-dialog-cta{width:100%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){#services .service-card,#services .service-card:before,#services .service-icon,#services .service-arrow,#services .service-card-more span{transition:none!important}#services .service-card:hover{transform:none}}
+
+
+/* Viewport reveal: progressive enhancement; cards remain visible without JS. */
+#services .services-grid.has-reveal .service-card{opacity:0;transform:translateY(14px)}
+#services .services-grid.has-reveal .service-card.is-visible{opacity:1;transform:translateY(0)}
+.service-dialog-shell{position:relative}
+@media(prefers-reduced-motion:reduce){#services .services-grid.has-reveal .service-card{opacity:1;transform:none}}
