@@ -242,3 +242,10 @@ footer b{display:block;color:var(--ink);margin-bottom:8px}footer a{display:block
 @media(max-width:900px){#services .services-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}#services .service-card{min-height:220px;padding:22px}}
 @media(max-width:620px){#services .services-heading{margin-bottom:25px}#services .services-grid{grid-template-columns:1fr;gap:12px}#services .service-card{min-height:0;padding:20px 21px}#services .service-card-top{margin-bottom:16px}#services .service-icon{width:36px;height:36px}#services .service-card-more{padding-top:13px}.service-dialog{width:calc(100% - 22px);max-height:90vh;border-radius:15px}.service-dialog-shell{grid-template-columns:1fr}.service-dialog-media{min-height:220px;max-height:240px}.service-dialog-media img{min-height:220px;height:220px}.service-dialog-content{padding:27px 23px 25px}.service-dialog-content h3{font-size:27px}.service-dialog-cta{width:100%;justify-content:center}}
 @media(prefers-reduced-motion:reduce){#services .service-card,#services .service-card:before,#services .service-icon,#services .service-arrow,#services .service-card-more span{transition:none!important}#services .service-card:hover{transform:none}}
+
+
+/* Viewport reveal: progressive enhancement; cards remain visible without JS. */
+#services .services-grid.has-reveal .service-card{opacity:0;transform:translateY(14px)}
+#services .services-grid.has-reveal .service-card.is-visible{opacity:1;transform:translateY(0)}
+.service-dialog-shell{position:relative}
+@media(prefers-reduced-motion:reduce){#services .services-grid.has-reveal .service-card{opacity:1;transform:none}}
