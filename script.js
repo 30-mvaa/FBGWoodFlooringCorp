@@ -52,7 +52,8 @@ var nv=document.getElementById("top"),mn=document.getElementById("mn");if(mn){mn
 /* ---- gallery + videos (data in gallery-data.js) ---- */
 var GL=window.FBG_GALLERY||[],VD=window.FBG_VIDEOS||[],gcat="all",cur=[],ci2=0;
 function cap(o){return ES&&o.es?o.es:o.en}
-function pic(parent,src,alt){var im=new Image();im.alt=alt||"";im.loading="lazy";im.onerror=function(){im.remove()};im.src=src;parent.appendChild(im);return im}
+function assetUrl(src){if(!src)return "";if(/^(https?:|data:|blob:|\/|\.\.\/)/i.test(src))return src;return (location.pathname.indexOf("/es/")===0?"../":"")+src}
+function pic(parent,src,alt){var im=new Image();im.alt=alt||"";im.loading="lazy";im.decoding="async";im.onerror=function(){im.remove()};im.src=assetUrl(src);parent.appendChild(im);return im}
 function buildG(){var t=document.getElementById("gtr");if(!t)return;t.innerHTML="";cur=GL.filter(function(o){return gcat=="all"||o.cat==gcat});
 cur.forEach(function(o,i){var d=document.createElement("button");d.type="button";d.className="it t-"+o.cat;d.setAttribute("aria-label",cap(o));pic(d,o.src,cap(o));var c=document.createElement("span");c.textContent=cap(o);d.appendChild(c);d.onclick=function(){openLb(i)};t.appendChild(d)});t.scrollLeft=0}
 var lbx=document.createElement("div");lbx.className="lbx";lbx.setAttribute("role","dialog");lbx.innerHTML="<button class='x' aria-label='"+tr("Close","Cerrar")+"'>✕</button><button class='pv' aria-label='"+tr("Previous","Anterior")+"'>‹</button><figure><div class='fi'></div><figcaption></figcaption></figure><button class='nx' aria-label='"+tr("Next","Siguiente")+"'>›</button>";document.body.appendChild(lbx);
@@ -63,12 +64,34 @@ document.addEventListener("keydown",function(e){if(!lbx.classList.contains("open
 document.querySelectorAll("#tabs button").forEach(function(b){b.onclick=function(){gcat=b.dataset.c;document.querySelectorAll("#tabs button").forEach(function(x){x.classList.toggle("on",x==b)});buildG()}});
 function arrows(p,n,t){var e=document.getElementById(t),a=document.getElementById(p),b=document.getElementById(n);if(!e||!a)return;a.onclick=function(){e.scrollBy({left:-e.clientWidth*.8,behavior:"smooth"})};b.onclick=function(){e.scrollBy({left:e.clientWidth*.8,behavior:"smooth"})}}
 arrows("gp","gn","gtr");arrows("vp","vn","vtr");
-function buildV(){var t=document.getElementById("vtr");if(!t)return;t.innerHTML="";VD.forEach(function(v){var d=document.createElement("div");d.className="vc t-hardwood";d.tabIndex=0;d.setAttribute("role","button");d.setAttribute("aria-label",cap(v));if(v.poster)pic(d,v.poster,cap(v));d.insertAdjacentHTML("beforeend","<div class='pl'><i>▶</i></div><div class='vt'>"+cap(v)+"</div>");
-function play(){if(v.type=="link"){window.open(v.href,"_blank","noopener");return}
-if(v.type=="youtube")d.innerHTML="<iframe src='https://www.youtube-nocookie.com/embed/"+v.id+"?autoplay=1&rel=0' title='"+cap(v)+"' allow='autoplay; encrypted-media; picture-in-picture' allowfullscreen></iframe>";
-else if(v.type=="vimeo")d.innerHTML="<iframe src='https://player.vimeo.com/video/"+v.id+"?autoplay=1' title='"+cap(v)+"' allow='autoplay; fullscreen' allowfullscreen></iframe>";
-else{d.innerHTML="<video controls autoplay playsinline"+(v.poster?" poster='"+v.poster+"'":"")+"><source src='"+v.src+"'></video>";var s=d.querySelector("source");s.onerror=function(){d.insertAdjacentHTML("beforeend","<div class='er'>"+tr("This video isn’t available yet.","Este video aún no está disponible.")+"</div>")}}d.onclick=null}
-d.onclick=play;d.onkeydown=function(e){if(e.key=="Enter"||e.key==" "){e.preventDefault();play()}};t.appendChild(d)})}
+function buildV(){
+ var t=document.getElementById("vtr");if(!t)return;t.innerHTML="";
+ VD.forEach(function(v){
+  var d=document.createElement("div");d.className="vc t-hardwood";d.tabIndex=0;d.setAttribute("role","button");d.setAttribute("aria-label",cap(v));
+  var preview=null;
+  if(v.type==="file"&&v.src){
+   preview=document.createElement("video");preview.className="video-preview";preview.muted=true;preview.defaultMuted=true;preview.playsInline=true;preview.preload="metadata";
+   if(v.poster)preview.poster=assetUrl(v.poster);
+   preview.src=assetUrl(v.src);
+   preview.addEventListener("loadedmetadata",function(){try{preview.currentTime=Math.min(.15,preview.duration||.15)}catch(e){}},{once:true});
+   preview.addEventListener("error",function(){var err=document.createElement("div");err.className="er";err.textContent=tr("This video isn’t available yet.","Este video aún no está disponible.");if(!d.querySelector(".er"))d.appendChild(err)},{once:true});
+   d.appendChild(preview);
+  }else if(v.poster){pic(d,v.poster,cap(v))}
+  var playMark=document.createElement("div");playMark.className="pl";playMark.innerHTML="<i>▶</i>";d.appendChild(playMark);
+  var label=document.createElement("div");label.className="vt";label.textContent=cap(v);d.appendChild(label);
+  function play(){
+   if(v.type==="link"){window.open(v.href,"_blank","noopener");return}
+   if(v.type==="youtube"){d.innerHTML="<iframe src='https://www.youtube-nocookie.com/embed/"+v.id+"?autoplay=1&rel=0' title='"+cap(v)+"' allow='autoplay; encrypted-media; picture-in-picture' allowfullscreen></iframe>";d.onclick=null;return}
+   if(v.type==="vimeo"){d.innerHTML="<iframe src='https://player.vimeo.com/video/"+v.id+"?autoplay=1' title='"+cap(v)+"' allow='autoplay; fullscreen' allowfullscreen></iframe>";d.onclick=null;return}
+   if(preview){
+    preview.controls=true;preview.muted=false;preview.loop=false;playMark.remove();label.remove();d.onclick=null;
+    var attempt=preview.play();if(attempt&&typeof attempt.catch==="function")attempt.catch(function(){preview.muted=true;preview.play().catch(function(){});});
+   }
+  }
+  d.onclick=play;d.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();play()}};
+  t.appendChild(d);
+ });
+}
 buildG();buildV();
 if(!GL.length){var g=document.getElementById("gallery");if(g)g.hidden=true}if(!VD.length){var v=document.getElementById("videos");if(v)v.hidden=true}
 var plE=document.getElementById("pl");if(plE){addEventListener("scroll",function(){plE.style.setProperty("--s",1+Math.min(scrollY,600)/2400)},{passive:true})}
