@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#050813">
+  <title>Acceso administrativo | FBG Wood Flooring Corp.</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <main class="admin-shell">
+    <section class="login-card" id="loginCard">
+      <a class="brand" href="./" aria-label="Volver al sitio principal">
+        <span class="brand-mark">FBG</span>
+        <span><strong>WOOD FLOORING CORP.</strong><small>PORTAL ADMINISTRATIVO</small></span>
+      </a>
+      <div class="eyebrow">ÁREA PRIVADA</div>
+      <h1>Acceso administrativo</h1>
+      <p class="intro">Ingresa con el correo empresarial autorizado. Te enviaremos un código temporal a Telegram.</p>
+      <form id="emailForm">
+        <label for="adminEmail">Correo empresarial</label>
+        <input id="adminEmail" name="email" type="email" autocomplete="username" placeholder="correo@empresa.com" required>
+        <button class="primary" type="submit" id="requestButton">Enviar código a Telegram</button>
+      </form>
+      <form id="otpForm" class="hidden">
+        <label for="otpCode">Código de verificación</label>
+        <input id="otpCode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="••••••" required>
+        <p class="hint">El código es temporal y solo puede utilizarse una vez.</p>
+        <button class="primary" type="submit" id="verifyButton">Verificar e ingresar</button>
+        <button class="text-button" type="button" id="backButton">Cambiar correo</button>
+      </form>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <div class="security-note"><span aria-hidden="true">⌑</span> Acceso restringido · Sesión protegida</div>
+      <a class="back-link" href="./">← Volver al sitio web</a>
+    </section>
+    <section class="dashboard hidden" id="dashboard">
+      <header class="dash-header">
+        <div><div class="eyebrow">FBG WOOD FLOORING CORP.</div><h1>Panel administrativo</h1><p>Centro de gestión del negocio</p></div>
+        <button type="button" class="logout" id="logoutButton">Cerrar sesión</button>
+      </header>
+      <div class="welcome"><span class="welcome-icon">✓</span><div><strong>Acceso verificado</strong><p>La autenticación fue aceptada por el servidor.</p></div></div>
+      <div class="module-grid">
+        <article class="module"><span>01</span><h2>Clientes</h2><p>Registro y consulta de clientes.</p><small>Próxima etapa</small></article>
+        <article class="module"><span>02</span><h2>Presupuestos</h2><p>Crear, editar y consultar cotizaciones.</p><small>Próxima etapa</small></article>
+        <article class="module"><span>03</span><h2>Recibos PDF</h2><p>Generar comprobantes y compartirlos.</p><small>Próxima etapa</small></article>
+        <article class="module"><span>04</span><h2>Historial</h2><p>Consultar actividad y documentos.</p><small>Próxima etapa</small></article>
+      </div>
+      <p class="dash-foot">Los módulos se habilitarán cuando se conecte la base de datos y sus servicios seguros.</p>
+    </section>
+  </main>
+  <script src="admin-config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
