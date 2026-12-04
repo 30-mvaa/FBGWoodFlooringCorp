@@ -5,6 +5,21 @@
   var cards=Array.prototype.slice.call(section.querySelectorAll("[data-service-card]"));
   var dialog=document.getElementById("service-detail");
   if(!dialog||!cards.length)return;
+
+  var grid=section.querySelector(".services-grid");
+  var reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(grid&&!reduceMotion&&"IntersectionObserver" in window){
+    grid.classList.add("has-reveal");
+    var revealObserver=new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          entry.target.classList.add("is-visible");
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    },{threshold:.12});
+    cards.forEach(function(card){revealObserver.observe(card);});
+  }
   var title=dialog.querySelector("#service-detail-title");
   var description=dialog.querySelector("#service-detail-description");
   var media=dialog.querySelector("#service-detail-media");
