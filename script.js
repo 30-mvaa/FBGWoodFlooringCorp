@@ -179,3 +179,42 @@ var plE=document.getElementById("pl");if(plE){addEventListener("scroll",function
     if(e.key==="Escape"){closeDialog();}
   });
 })();
+
+
+/* ---- Contact form: WhatsApp ---- */
+document.querySelectorAll("form.nf").forEach(function(f) {
+    f.addEventListener("submit", function(e) {
+      e.preventDefault();
+  
+      if (!f.reportValidity()) return;
+  
+      var data = new FormData(f);
+      var name = data.get("name") || "";
+      var phone = data.get("phone") || "";
+      var email = data.get("email") || "";
+      var service = data.get("service") || "";
+      var message = data.get("message") || "";
+  
+      var text = [
+        ES ? "SOLICITUD DE PRESUPUESTO - FBG WOOD FLOORING" :
+             "FREE ESTIMATE REQUEST - FBG WOOD FLOORING",
+        "",
+        (ES ? "Nombre: " : "Name: ") + name,
+        (ES ? "Teléfono: " : "Phone: ") + phone,
+        (ES ? "Correo: " : "Email: ") + email,
+        (ES ? "Servicio: " : "Service: ") + service,
+        (ES ? "Descripción: " : "Description: ") + message
+      ].join("\n");
+  
+      var url = "https://wa.me/" + WAN +
+                "?text=" + encodeURIComponent(text);
+  
+      window.open(url, "_blank");
+  
+      var status = f.querySelector(".fm");
+      status.textContent = ES
+        ? "Abriendo WhatsApp para enviar tu solicitud..."
+        : "Opening WhatsApp to send your request...";
+  
+    });
+  });
