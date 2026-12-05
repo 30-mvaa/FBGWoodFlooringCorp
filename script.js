@@ -44,9 +44,35 @@ qr();
 var b=document.createElement("div");b.className="lb2";b.innerHTML="<span>¿Prefieres español?</span><a href='es/'>Ver en español</a><button aria-label='Cerrar'>✕</button>";document.body.appendChild(b);
 b.querySelector("button").onclick=function(){b.remove();try{sessionStorage.setItem("lb2","1")}catch(e){}}})();
 
-/* ---- forms (Netlify Forms) ---- */
-document.querySelectorAll("form.nf").forEach(function(f){f.onsubmit=function(e){e.preventDefault();var m=f.querySelector(".fm");m.textContent=tr("Sending…","Enviando…");
-fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(new FormData(f)).toString()}).then(function(r){if(!r.ok)throw 0;m.textContent=tr("Thank you! We’ll contact you shortly.","¡Gracias! Te contactaremos pronto.");f.reset()}).catch(function(){m.innerHTML=tr("Something went wrong. Please call <a href='tel:+19178611492'>+1 917-861-1492</a>.","Algo salió mal. Por favor llama al <a href='tel:+19178611492'>+1 917-861-1492</a>.")})}});
+/* ---- contact form (Cloudflare Pages Function) ---- */
+document.querySelectorAll("form.nf").forEach(function(f){
+  f.addEventListener("submit",function(e){
+    e.preventDefault();
+    var status=f.querySelector(".fm");
+    var submit=f.querySelector('button[type="submit"],button:not([type])');
+    if(status) status.textContent=tr("Sending…","Enviando…");
+    if(submit) submit.disabled=true;
+
+    var values=Object.fromEntries(new FormData(f).entries());
+    fetch("/api/contact",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(values)
+    }).then(async function(response){
+      var result={};
+      try{result=await response.json()}catch(error){}
+      if(!response.ok || !result.success){
+        throw new Error(result.error || tr("We could not send your request. Please call +1 917-861-1492.","No pudimos enviar tu solicitud. Llama al +1 917-861-1492."));
+      }
+      if(status) status.textContent=tr("Thank you! Your request was sent. We’ll contact you shortly.","¡Gracias! Tu solicitud fue enviada. Nos comunicaremos contigo pronto.");
+      f.reset();
+    }).catch(function(error){
+      if(status) status.textContent=error.message || tr("Something went wrong. Please call +1 917-861-1492.","Algo salió mal. Llama al +1 917-861-1492.");
+    }).finally(function(){
+      if(submit) submit.disabled=false;
+    });
+  });
+});
 /* ---- mobile menu ---- */
 var nv=document.getElementById("top"),mn=document.getElementById("mn");if(mn){mn.onclick=function(){nv.classList.toggle("open")};document.querySelectorAll(".mm a").forEach(function(a){a.onclick=function(){nv.classList.remove("open")}})}
 /* ---- gallery + videos (data in gallery-data.js) ---- */

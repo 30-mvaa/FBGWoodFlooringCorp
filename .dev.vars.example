@@ -1,0 +1,4 @@
+# Copy to .dev.vars for local Cloudflare Pages Functions testing.
+# Never commit real values.
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_CHAT_ID=

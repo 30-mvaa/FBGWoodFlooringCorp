@@ -1,34 +1,73 @@
-# Portal administrativo FBG
+# Portal administrativo — FBG Wood Flooring Corp.
 
-El portal inicial está en `/admin.html`. Esta ruta no se enlaza desde la navegación pública. Ocultar el enlace **no es una medida de seguridad**: el acceso real debe validarse siempre en el servidor.
+## Acceso
 
-## Estado actual
+La ruta del portal es `/admin.html`. El enlace de acceso se encuentra en el logotipo. El panel está protegido por un flujo de correo + código OTP entregado por Telegram.
 
-- Interfaz de acceso por correo + código OTP.
-- Diseño inicial del panel con módulos previstos: clientes, presupuestos, recibos PDF e historial.
-- Cliente preparado para llamar a las funciones Supabase `admin-request-otp` y `admin-verify-otp`.
-- La autenticación todavía no está operativa: faltan las funciones de servidor, la base de datos y la configuración del proyecto.
+Ocultar la URL o el enlace no es seguridad. La autorización real se realiza en las Edge Functions de Supabase mediante una lista permitida del correo del propietario, un código de un solo uso y una sesión validada en el servidor.
 
-## Requisitos para activar el acceso
+## Funciones implementadas
 
-1. Crear un proyecto Supabase (no hace falta comprar un dominio para desarrollarlo localmente).
-2. Crear un bot con BotFather y abrir una conversación con él desde la cuenta Telegram que recibirá los códigos.
-3. Configurar en el servidor, nunca en archivos públicos, los secretos: correo administrador autorizado, Telegram bot token, Telegram chat ID, Supabase service-role key y secreto de firma de sesión.
-4. Crear las funciones Edge para emitir y verificar OTP. Los códigos deben guardarse como hash, expirar en 5–10 minutos, ser de un solo uso, limitar intentos y solicitudes, y responder de forma genérica para no revelar si un correo está autorizado.
-5. Proteger cada operación de clientes/documentos con una sesión verificada en el servidor y políticas RLS de mínimo privilegio.
+- Solicitud de código OTP (`admin-request-otp`).
+- Verificación de código y creación de sesión (`admin-verify-otp`).
+- Validación y revocación de sesión (`admin-check-session`).
+- Generador de recibos PDF en español e inglés.
+- Generador de presupuestos PDF en español e inglés, con conceptos, área en ft², tarifa por ft², descuento y total.
+- Descarga y opción de compartir el PDF desde el navegador.
 
-## Configuración del navegador
+El panel actual no incluye CRM, registro de clientes, historial de documentos ni almacenamiento de PDFs en Supabase.
 
-Cuando exista el proyecto Supabase, editar `admin-config.js` y completar únicamente:
+## Configuración pública del navegador
+
+`admin-config.js` contiene solamente:
 - `supabaseUrl`
-- `supabaseAnonKey` (clave pública anon/publishable)
+- `supabaseAnonKey` (publishable key pública)
 
-No incluir `service_role`, token de Telegram, contraseñas ni secretos en este archivo ni en GitHub.
+Nunca colocar aquí `service_role`, token de Telegram, `OTP_HASH_SECRET` ni claves privadas.
 
-## Prueba local
+## Secretos de Supabase
 
-Servir la carpeta con un servidor estático local y abrir `/admin.html`. No abrir el archivo directamente con `file://`, porque las llamadas HTTP del navegador requieren un origen local.
+Configurar en Supabase Edge Function Secrets:
 
-## Próxima etapa
+- `TELEGRAM_BOT_TOKEN`
+- `TELEGRAM_CHAT_ID`
+- `OTP_HASH_SECRET`
 
-Implementar el esquema SQL y las funciones Edge de OTP/sesión; luego construir CRUD de clientes, presupuestos, generación de PDF, envío de correo y enlaces de WhatsApp. El envío de PDF por WhatsApp requiere integración oficial de WhatsApp Business; un enlace `wa.me` por sí solo no adjunta documentos.
+El correo autorizado está fijado actualmente a `fbgwflooring@gmail.com` en las funciones de solicitud y verificación. Cambiarlo requiere actualizar ambos archivos y desplegar nuevamente.
+
+## Base de datos
+
+La migración `supabase/migrations/20261204000100_admin_otp_sessions.sql` crea las tablas privadas de desafíos OTP y sesiones, activa RLS y no crea políticas para `anon` ni `authenticated`.
+
+Antes de aplicar la migración en el proyecto remoto, inspeccionar las tablas existentes y comparar sus columnas. No ejecutar `db push` a ciegas si ya existen tablas creadas manualmente.
+
+## Despliegue
+
+```bash
+supabase login
+supabase link --project-ref mkwbrfggdasbnumuxnwj
+supabase db push
+supabase secrets set TELEGRAM_BOT_TOKEN='NEW_BOT_TOKEN'
+supabase secrets set TELEGRAM_CHAT_ID='PRIVATE_CHAT_ID'
+supabase secrets set OTP_HASH_SECRET='NEW_RANDOM_SECRET'
+supabase functions deploy admin-request-otp
+supabase functions deploy admin-verify-otp
+supabase functions deploy admin-check-session
+```
+
+Ejecutar comprobaciones:
+
+```bash
+deno check --config supabase/functions/admin-request-otp/deno.json supabase/functions/admin-request-otp/index.ts
+deno check --config supabase/functions/admin-verify-otp/deno.json supabase/functions/admin-verify-otp/index.ts
+deno check --config supabase/functions/admin-check-session/deno.json supabase/functions/admin-check-session/index.ts
+```
+
+## Pruebas de seguridad
+
+- Solicitar OTP para el correo autorizado y para uno no autorizado; la respuesta pública no debe revelar cuál está permitido.
+- Probar código incorrecto, expirado y reutilizado.
+- Probar cinco intentos fallidos y el límite de solicitudes.
+- Comprobar sesión válida, sesión expirada y cierre de sesión.
+- Confirmar que abrir `/admin.html` sin una sesión válida no permite mostrar el dashboard.
+- Confirmar que ninguna clave privada aparece en archivos estáticos ni en el repositorio.
