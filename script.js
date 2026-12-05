@@ -12,9 +12,7 @@ function quick(){cq.innerHTML="";tr(["Free estimate","Hardwood installation","Sa
 document.getElementById("cform").onsubmit=function(e){e.preventDefault();var v=ci.value.trim();if(!v)return;add("me",v);ci.value="";
 if(stp==0){D.name=v;stp=1;bot(tr("Nice to meet you, ","Mucho gusto, ")+v+tr("! What’s your email?",". ¿Cuál es tu correo?"))}
 else if(stp==1){if(!/^\S+@\S+\.\S+$/.test(v)){bot(tr("That doesn’t look like a valid email. Could you try again?","Ese correo no parece válido. ¿Puedes intentarlo de nuevo?"));return}D.email=v;stp=2;bot(tr("Thanks! How can we help with your floor?","¡Gracias! ¿En qué podemos ayudarte con tu piso?"));setTimeout(quick,700)}
-else if(stp==2){D.msg=v;stp=3;cq.innerHTML="";bot(tr("Perfect. Opening your email app so you can send it…","Perfecto. Abriendo tu correo para que lo envíes…"));
-setTimeout(function(){location.href="mailto:"+EMAIL+"?subject="+encodeURIComponent(tr("Free estimate request from ","Solicitud de presupuesto de ")+D.name)+"&body="+encodeURIComponent(tr("Name: ","Nombre: ")+D.name+tr("\nEmail: ","\nCorreo: ")+D.email+"\n\n"+D.msg)},1300);
-bot(tr("Prefer a faster reply? <a href='https://wa.me/","¿Prefieres una respuesta más rápida? <a href='https://wa.me/")+WAN+tr("' target='_blank' rel='noopener'>Chat with us on WhatsApp</a>","' target='_blank' rel='noopener'>Escríbenos por WhatsApp</a>"),true,1800)}
+else if(stp==2){D.msg=v;stp=3;cq.innerHTML="";document.getElementById("cform").style.display="none";document.getElementById("chatConsent").hidden=false;bot(tr("Please review the two separate acknowledgements below. Your email app opens after both are checked.","Revisa las dos aceptaciones independientes. Tu aplicación de correo se abrirá cuando marques ambas casillas."))}
 else{bot(tr("We have your message. You can also call us at +1 917-861-1492.","Ya tenemos tu mensaje. También puedes llamarnos al +1 917-861-1492."))}};
 function fmt(h,m){var s=h>=12?"PM":"AM";h=h%12||12;return h+":"+(m<10?"0"+m:m)+" "+s}
 function openNow(){var n=new Date(new Date().toLocaleString("en-US",{timeZone:"America/New_York"})),d=n.getDay(),m=n.getHours()*60+n.getMinutes(),H={1:[480,1020],2:[480,1020],3:[480,1020],4:[480,1020],5:[480,1020],6:[540,900]},h=H[d],o,x;
@@ -48,12 +46,15 @@ b.querySelector("button").onclick=function(){b.remove();try{sessionStorage.setIt
 document.querySelectorAll("form.nf").forEach(function(f){
   f.addEventListener("submit",function(e){
     e.preventDefault();
+
     var status=f.querySelector(".fm");
     var submit=f.querySelector('button[type="submit"],button:not([type])');
+
     if(status) status.textContent=tr("Sending…","Enviando…");
     if(submit) submit.disabled=true;
 
     var values=Object.fromEntries(new FormData(f).entries());
+
     fetch("/api/contact",{
       method:"POST",
       headers:{"Content-Type":"application/json"},
@@ -61,18 +62,71 @@ document.querySelectorAll("form.nf").forEach(function(f){
     }).then(async function(response){
       var result={};
       try{result=await response.json()}catch(error){}
+
       if(!response.ok || !result.success){
-        throw new Error(result.error || tr("We could not send your request. Please call +1 917-861-1492.","No pudimos enviar tu solicitud. Llama al +1 917-861-1492."));
+        throw new Error(result.error || tr(
+          "We could not send your request. Please call +1 917-861-1492.",
+          "No pudimos enviar tu solicitud. Llama al +1 917-861-1492."
+        ));
       }
-      if(status) status.textContent=tr("Thank you! Your request was sent. We’ll contact you shortly.","¡Gracias! Tu solicitud fue enviada. Nos comunicaremos contigo pronto.");
+
+      if(status) status.textContent=tr(
+        "Thank you! Your request was sent. We’ll contact you shortly.",
+        "¡Gracias! Tu solicitud fue enviada. Nos comunicaremos contigo pronto."
+      );
+
       f.reset();
     }).catch(function(error){
-      if(status) status.textContent=error.message || tr("Something went wrong. Please call +1 917-861-1492.","Algo salió mal. Llama al +1 917-861-1492.");
+      if(status) status.textContent=error.message || tr(
+        "Something went wrong. Please call +1 917-861-1492.",
+        "Algo salió mal. Llama al +1 917-861-1492."
+      );
     }).finally(function(){
       if(submit) submit.disabled=false;
     });
   });
 });
+
+/* ---- live chat consent and email handoff ---- */
+var chatSend=document.getElementById("chatSend");
+
+if(chatSend){
+  chatSend.onclick=function(){
+    var termsAccepted=document.getElementById("chatTerms").checked;
+    var privacyAcknowledged=document.getElementById("chatPrivacy").checked;
+    var err=document.getElementById("chatConsentError");
+
+    if(!termsAccepted || !privacyAcknowledged){
+      err.textContent=tr(
+        "Please check both separate boxes to continue.",
+        "Marca las dos casillas independientes para continuar."
+      );
+      return;
+    }
+
+    err.textContent="";
+
+    var language=ES ? "es" : "en";
+    var body=
+      tr("Name: ","Nombre: ")+D.name+
+      tr("\nEmail: ","\nCorreo: ")+D.email+
+      "\n\n"+D.msg+
+      "\n\n"+
+      tr(
+        "Terms accepted: yes (2026-12-04-v1.0)\nPrivacy Policy acknowledged: yes (2026-12-04-v1.0)\nLanguage: English",
+        "Términos aceptados: sí (2026-12-04-v1.0)\nPolítica de privacidad leída: sí (2026-12-04-v1.0)\nIdioma: Español"
+      );
+
+    var subject=tr(
+      "Website inquiry from ",
+"Consulta web de "
+    )+D.name;
+
+    location.href="mailto:"+EMAIL+
+      "?subject="+encodeURIComponent(subject)+
+      "&body="+encodeURIComponent(body);
+  };
+}
 /* ---- mobile menu ---- */
 var nv=document.getElementById("top"),mn=document.getElementById("mn");if(mn){mn.onclick=function(){nv.classList.toggle("open")};document.querySelectorAll(".mm a").forEach(function(a){a.onclick=function(){nv.classList.remove("open")}})}
 /* ---- gallery + videos (data in gallery-data.js) ---- */
