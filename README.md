@@ -1,45 +1,91 @@
-# FBG Wood Flooring Corp. website
+# FBG Wood Flooring Corp. — Website
 
-Static site (HTML, CSS, JS). No build step or dependencies.
+Bilingual static website (English and Spanish) prepared for Cloudflare Pages. The project has no Node build step and no `package.json` because the public website is plain HTML, CSS and JavaScript.
 
-## Languages
-English (`index.html`) and Spanish (`es/index.html`, served at `/es/`). Both share `styles.css`, `script.js` and `assets/`. `script.js` detects `<html lang>` and switches its texts (chat, open-now badge, form messages, quiz, floor names). A visitor whose browser is in Spanish sees a small suggestion to switch. When you edit copy, update both pages.
+## Public pages
 
-## Gallery and videos (carousels)
-Edit **`gallery-data.js`** (no other file needs changes):
-1. **Photos:** copy your photos to `assets/` (JPG/WebP, about 1600 px wide, under 300 KB each) and add one line per photo to `FBG_GALLERY` with `src`, `cat` (hardwood, vinyl, refinishing or repair), and a caption in English (`en`) and Spanish (`es`). The file names already used in your project (`project-hardwood.jpg`, `project-sanding.jpg`, etc.) are preloaded.
-2. **Videos:** add entries to `FBG_VIDEOS`. Recommended: upload to **YouTube** (can be "unlisted") and use `{type:"youtube", id:"CODE", en:"...", es:"..."}`. Also supported: Vimeo, short MP4 files in `assets/videos/` (under about 20 MB), or a link to your Instagram.
-3. If a file is missing, a wood-texture placeholder is shown, so nothing breaks. Empty `FBG_VIDEOS` hides the Videos section.
-4. Click a photo to open the full-size viewer (arrows, swipe/keys, Esc to close). Optional hero background photo: `assets/hero.jpg`.
+- `/` — English homepage.
+- `/es/` — Spanish homepage.
+- `/privacy.html` and `/es/privacidad.html` — privacy notice.
+- `/terms.html` and `/es/terminos.html` — website terms.
+- `/admin.html` — private owner login. It is marked `noindex`; the server-side OTP checks, not the hidden URL, provide access control.
 
-## Structure
-- `index.html` / `es/index.html`: content and SEO (meta tags, Open Graph, LocalBusiness schema)
-- `styles.css`: styles. Brand colors are CSS variables in `:root`
-- `gallery-data.js`: your photos and videos (edit this)
-- `script.js`: gallery and video carousels, lightbox, open-now badge, WhatsApp link, email chat, contact form
-- `assets/`: `seal.png`, `logo-fbg.png`, favicons and app icons
-- `site.webmanifest`, `robots.txt`, `404.html`
+## Cloudflare Pages
 
-## Business data used
-- Phone / WhatsApp: +1 917-861-1492
-- Email: fbgwflooring@gmail.com (set in `script.js`, `var EMAIL`)
-- Instagram: @fbgwoodflooring · Facebook: FBG Wood Flooring Corp
-- Location: Bronx, New York
-- Hours: Mon-Fri 8:00 AM-5:00 PM, Sat 9:00 AM-3:00 PM, Sun closed (the "Open now" badge uses New York time)
-- Areas: Bronx, Pelham Manor, Eastchester (NY); Fort Lee, Tenafly, Edgewater (NJ)
-- Services: hardwood installation, sanding, buffing, refinishing, staining, vinyl installation, floor repair, door and window installation
+- Framework preset: `None`.
+- Build command: leave empty.
+- Build output directory: `.` (repository root).
+- Root directory: `/`.
+- `functions/` contains Pages Functions for the contact form, dynamic canonical/hreflang metadata, `robots.txt` and `sitemap.xml`.
+- `_headers` and `_routes.json` configure security headers, caching and function routing.
 
-## Verify before publishing
-1. **ZIP code:** not shown on the site. Sources disagree (10469 vs 10461). Add the correct one to the schema in `index.html` once confirmed.
-2. **Years of experience:** the site says "18 years of experience", from the company bio. The seal image itself says "Est. 2002", and the state registry shows a 2022 filing. Decide which claim you want to keep and keep them consistent.
-3. **Facebook link:** it is a search link. Replace it with your real page URL (`index.html`, footer).
-4. **Website domain:** flooringbronxny.com is parked and no longer affiliated. Do not link it.
-5. **Photos and videos:** until you add real ones, the gallery shows wood-texture placeholders (see "Gallery and videos").
-6. **hreflang:** the `<link rel="alternate">` tags use `/` and `/es/`. Once you have your domain, make them absolute URLs.
-7. **Privacy / Terms / Sitemap:** footer links point to `#`.
+The dynamic SEO functions derive the canonical host from the incoming request. They therefore work on the Cloudflare `pages.dev` preview hostname and on the custom domain once attached. The sitemap includes only public home, privacy and terms pages; it excludes the API and keeps `/admin.html` crawlable so search engines can read its `noindex` directive.
 
 ## Contact form
-Uses **Netlify Forms** (`data-netlify="true"`). After deploying on Netlify, submissions appear in Site > Forms, where you can enable email notifications. It does not work locally or on other hosts.
 
-## Deploy (Netlify)
-Drag this folder to app.netlify.com/drop, or connect the Git repository. Publish directory: the project root.
+The English and Spanish contact forms send JSON to `/api/contact`. The Cloudflare Pages Function validates the request and forwards the inquiry to the configured private Telegram chat. A success response is returned only after Telegram confirms delivery.
+
+Required encrypted Cloudflare Pages secrets:
+
+- `TELEGRAM_BOT_TOKEN`
+- `TELEGRAM_CHAT_ID`
+
+The endpoint requires a same-origin `Origin` header. Add Cloudflare WAF/rate-limiting protection for `/api/contact`; the honeypot is an additional filter, not a replacement for rate limiting. Test Telegram delivery in a deployed Preview environment before enabling Production.
+
+For local Pages Functions testing, copy `.dev.vars.example` to `.dev.vars`, fill in the values, and never commit `.dev.vars`.
+
+## Supabase owner portal
+
+The portal uses three Supabase Edge Functions:
+
+- `admin-request-otp`
+- `admin-verify-otp`
+- `admin-check-session`
+
+The owner allowlist is currently `fbgwflooring@gmail.com`. OTP codes are sent through Telegram, stored as HMAC hashes, expire after five minutes, allow at most three requests per ten minutes and five verification attempts (both enforced atomically in SQL). Admin sessions expire after eight hours. The database migration is in `supabase/migrations/` and enables RLS with no public table policies.
+
+The current admin panel generates service receipts and estimates as PDFs in the browser. It does not implement a CRM, customer database, document history, or server-side storage of generated PDFs.
+
+The Supabase publishable key in `admin-config.js` is public by design. Never put the service-role key, Telegram token, OTP hash secret, or other private credentials in frontend files.
+
+## Local development
+
+For the static frontend:
+
+```bash
+python3 -m http.server 8081
+```
+
+Open `http://localhost:8081/`. To test the Pages Function locally, use the Cloudflare Wrangler Pages dev workflow and a local `.dev.vars` file.
+
+For Supabase functions, install Deno and the Supabase CLI, then run the checks documented in `README_CLOUDFLARE_PRODUCTION.md`.
+
+## Gallery and media
+
+- `gallery-data.js` contains bilingual photo captions and video sources.
+- Project photos are WebP under `assets/imagenes/` to reduce transfer size.
+- Videos are still local MP4 files under `assets/videos/`. Consider moving them to Cloudflare Stream or another video host if mobile performance remains slow.
+- Add new photos as optimized WebP (recommended max width around 1600–1920 px) and update `gallery-data.js` with accurate captions.
+
+## Business information currently displayed
+
+- Business: FBG Wood Flooring Corp.
+- Phone / WhatsApp: +1 917-861-1492
+- Email: fbgwflooring@gmail.com
+- Instagram: https://www.instagram.com/fbgwoodflooring/
+- Public location description: Bronx, New York
+- Hours shown: Monday–Friday 8:00 AM–5:00 PM; Saturday 9:00 AM–3:00 PM; Sunday closed (New York time)
+- Services shown: hardwood and vinyl flooring installation, sanding, refinishing, buffing, staining, floor repair, and inquiries about door/window installation.
+
+The website intentionally does not publish a street address or ZIP code because the uploaded project documents conflict on the ZIP code. The “Est. 2002” seal artwork also needs owner confirmation before the business's founding date is used as a factual SEO claim. The site copy no longer repeats the inconsistent “18 years” claim.
+
+## Production blockers / owner confirmations
+
+1. Rotate the Telegram bot token and `OTP_HASH_SECRET` because a local environment file containing them was included in the original archive. The clean package excludes it. Check Telegram BotFather and Supabase secrets before go-live.
+2. Confirm whether the seal's “Est. 2002” is the correct founding year. The public site currently uses the logo instead of that seal in the page's social preview/chat avatar, but the supplied seal asset remains in the project for owner review.
+3. Confirm current business hours and all listed service areas/services.
+4. Confirm that the public contact email and phone are correct.
+5. Connect the final custom domain to Cloudflare and test canonical URLs, sitemap, robots and HTTPS on that host.
+6. Review the privacy notice and terms with the business and qualified counsel before treating them as legally approved policies.
+7. Add a Cloudflare rate-limit rule for `/api/contact`, and test real Telegram delivery.
+8. Verify the business profile and submit the dynamic sitemap in Google Search Console after the domain is active.

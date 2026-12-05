@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "include": [
+    "/",
+    "/index.html",
+    "/es/*",
+    "/privacy.html",
+    "/terms.html",
+    "/api/contact",
+    "/robots.txt",
+    "/sitemap.xml",
+    "/es/",
+    "/es/index.html"
+  ],
+  "exclude": []
+}

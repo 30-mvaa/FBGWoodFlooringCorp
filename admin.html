@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#050813">
+  <title>Acceso administrativo | FBG Wood Flooring Corp.</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <main class="admin-shell">
+    <section class="login-card" id="loginCard">
+      <a class="brand" href="./" aria-label="Volver al sitio principal">
+        <span class="brand-mark">FBG</span>
+        <span><strong>WOOD FLOORING CORP.</strong><small>PORTAL ADMINISTRATIVO</small></span>
+      </a>
+      <div class="eyebrow">ÁREA PRIVADA</div>
+      <h1>Acceso administrativo</h1>
+      <p class="intro">Ingresa con el correo empresarial autorizado. Te enviaremos un código temporal a Telegram.</p>
+      <form id="emailForm">
+        <label for="adminEmail">Correo empresarial</label>
+        <input id="adminEmail" name="email" type="email" autocomplete="username" placeholder="correo@empresa.com" required>
+        <button class="primary" type="submit" id="requestButton">Enviar código a Telegram</button>
+      </form>
+      <form id="otpForm" class="hidden">
+        <label for="otpCode">Código de verificación</label>
+        <input id="otpCode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="••••••" required>
+        <p class="hint">El código es temporal y solo puede utilizarse una vez.</p>
+        <button class="primary" type="submit" id="verifyButton">Verificar e ingresar</button>
+        <button class="text-button" type="button" id="backButton">Cambiar correo</button>
+      </form>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <div class="security-note"><span aria-hidden="true">⌑</span> Acceso restringido · Sesión protegida</div>
+      <a class="back-link" href="./">← Volver al sitio web</a>
+    </section>
+    <section class="dashboard hidden" id="dashboard">
+      <header class="dash-header">
+        <div><div class="eyebrow">FBG WOOD FLOORING CORP.</div><h1>Panel administrativo</h1><p>Centro de gestión del negocio</p></div>
+        <button type="button" class="logout" id="logoutButton">Cerrar sesión</button>
+      </header>
+      <div class="welcome"><span class="welcome-icon">✓</span><div><strong>Acceso verificado</strong><p>La autenticación fue aceptada por el servidor.</p></div></div>
+      <div class="module-grid receipt-module-grid">
+        <button type="button" class="module module-action" id="openReceiptButton">
+          <span class="module-number">01</span>
+          <h2>Comprobantes de servicio</h2>
+          <p>Crear un comprobante PDF en inglés o español y compartirlo con el cliente.</p>
+          <small>Abrir generador →</small>
+        </button>
+        <button type="button" class="module module-action" id="openBudgetButton">
+          <span class="module-number">02</span>
+          <h2>Realizar presupuesto</h2>
+          <p>Crear presupuestos con servicios, materiales y precios.</p>
+          <small>Abrir generador →</small>
+        </button>
+      </div>
+
+      <section class="receipt-panel hidden" id="receiptPanel" aria-labelledby="receiptTitle">
+        <div class="receipt-heading">
+          <div>
+            <div class="eyebrow">FBG WOOD FLOORING CORP.</div>
+            <h2 id="receiptTitle">Generador de comprobantes</h2>
+            <p>Completa los datos del servicio para crear un PDF.</p>
+          </div>
+          <button type="button" class="logout" id="closeReceiptButton">Volver</button>
+        </div>
+
+        <form id="receiptForm">
+          <div class="receipt-field">
+            <label for="receiptLanguage">Idioma del comprobante</label>
+            <select id="receiptLanguage" name="language">
+              <option value="en">English</option>
+              <option value="es">Español</option>
+            </select>
+        </div>
+
+          <div class="receipt-fields-grid">
+            <div class="receipt-field">
+              <label for="receiptClient">Nombre del cliente</label>
+              <input id="receiptClient" name="client" type="text" maxlength="120" required>
+            </div>
+            <div class="receipt-field">
+              <label for="receiptDate">Fecha del servicio</label>
+              <input id="receiptDate" name="date" type="date" required>
+            </div>
+            <div class="receipt-field receipt-field-full">
+              <label for="receiptService">Servicio realizado</label>
+              <input id="receiptService" name="service" type="text" maxlength="160" required>
+            </div>
+            <div class="receipt-field receipt-field-full">
+              <label for="receiptWork">Trabajo realizado</label>
+              <textarea id="receiptWork" name="work" rows="3" maxlength="4000" required></textarea>
+            </div>
+            <div class="receipt-field receipt-field-full">
+              <label for="receiptDescription">Descripción</label>
+              <textarea id="receiptDescription" name="description" rows="3" maxlength="4000" required></textarea>
+            </div>
+            <div class="receipt-field">
+              <label for="receiptPrice">Precio (USD)</label>
+              <input id="receiptPrice" name="price" type="number" min="0" step="0.01" placeholder="0.00" required>
+            </div>
+          </div>
+
+          <div class="receipt-actions">
+            <button type="button" class="secondary-action" id="translateReceiptButton">Translate to Spanish</button>
+            <button type="submit" class="primary receipt-generate-button" id="generateReceiptButton">Generate PDF</button>
+          </div>
+          <p class="receipt-status" id="receiptStatus" role="status" aria-live="polite"></p>
+          <div class="receipt-share hidden" id="receiptShareArea">
+            <p id="receiptReadyText">Your PDF is ready.</p>
+            <div class="receipt-actions">
+              <button type="button" class="secondary-action" id="downloadReceiptButton">Download PDF</button>
+              <button type="button" class="primary" id="shareReceiptButton">Share PDF</button>
+            </div>
+          </div>
+          <p class="receipt-privacy">No guardamos los datos del cliente ni el comprobante en una base de datos. La traducción externa solo recibe los campos de trabajo realizado y descripción.</p>
+        </form>
+      </section>
+
+
+      <section class="receipt-panel hidden" id="budgetPanel">
+        <div class="receipt-heading">
+          <div>
+            <div class="eyebrow">FBG WOOD FLOORING CORP.</div>
+            <h2>Generador de presupuestos</h2>
+            <p>Prepara una cotización para tu cliente.</p>
+          </div>
+          <button type="button" class="logout" id="closeBudgetButton">Volver</button>
+        </div>
+        <form id="budgetForm">
+          <div class="receipt-field">
+            <label for="budgetLanguage">Idioma / Language</label>
+            <select id="budgetLanguage" name="language">
+              <option value="es">Español</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+        <div class="receipt-fields-grid">
+            <div class="receipt-field">
+              <label for="budgetClient">Cliente</label>
+              <input id="budgetClient" required>
+            </div>
+            <div class="receipt-field">
+              <label for="budgetDate">Fecha</label>
+              <input id="budgetDate" type="date" required>
+            </div>
+            <div class="receipt-field">
+              <label for="budgetNumber">Número de presupuesto</label>
+              <input id="budgetNumber" required>
+            </div>
+            <div class="receipt-field receipt-field-full">
+              <label for="budgetDescription">Descripción del proyecto</label>
+              <textarea id="budgetDescription" required></textarea>
+            </div>
+          </div>
+          <div class="budget-items-heading">
+            <h3>Servicios y materiales</h3>
+            <button type="button" class="secondary-action" id="addBudgetItem">+ Agregar concepto</button>
+          </div>
+          <div id="budgetItems" class="budget-items"></div>
+          <div class="budget-summary">
+            <div><span>Subtotal</span><strong id="budgetSubtotal">$0.00</strong></div>
+            <div class="receipt-field">
+              <label for="budgetDiscount">Descuento (USD)</label>
+              <input id="budgetDiscount" type="number" min="0" step="0.01" value="0">
+            </div>
+            <div class="budget-grand-total">
+              <span>TOTAL USD</span><strong id="budgetTotal">$0.00</strong>
+            </div>
+          </div>
+          <div class="receipt-field">
+            <label for="budgetNotes">Notas y condiciones</label>
+            <textarea id="budgetNotes" rows="3"></textarea>
+          </div>
+          <div class="receipt-actions">
+            <button type="submit" class="primary">Generar presupuesto PDF</button>
+            <button type="button" class="secondary-action" id="downloadBudgetButton">Descargar PDF</button>
+            <button type="button" class="secondary-action" id="shareBudgetButton">Compartir PDF</button>
+          </div>
+          <p class="receipt-status" id="budgetStatus" role="status"></p>
+          <p class="receipt-privacy">Los datos se utilizan para generar el documento en este dispositivo. No se almacenan en una base de datos.</p>
+        </form>
+      </section>
+
+      <p class="dash-foot">Los comprobantes se generan en este dispositivo y no se almacenan en el sistema.</p>
+    </section>
+  </main>
+  <script src="admin-config.js"></script>
+  <script src="admin.js"></script>
+  <script src="assets/jspdf.umd.min.js" defer></script>
+  <script src="receipt.js" defer></script>
+  <script src="budget.js" defer></script>
+</body>
+</html>
