@@ -130,6 +130,9 @@ if(chatSend){
 /* ---- mobile menu ---- */
 var nv=document.getElementById("top"),mn=document.getElementById("mn");if(mn){mn.onclick=function(){nv.classList.toggle("open")};document.querySelectorAll(".mm a").forEach(function(a){a.onclick=function(){nv.classList.remove("open")}})}
 /* ---- gallery + videos (data in gallery-data.js) ---- */
+/* ====== GALERÍA Y VIDEOS ======
+   Datos: gallery-data.js (rutas absolutas /assets/... para que funcionen en / y en /es/).
+   Si una foto no carga, pic() la elimina; si un video falla se muestra .er "no disponible". */
 var GL=window.FBG_GALLERY||[],VD=window.FBG_VIDEOS||[],gcat="all",cur=[],ci2=0;
 function cap(o){return ES&&o.es?o.es:o.en}
 function pic(parent,src,alt){var im=new Image();im.alt=alt||"";im.loading="lazy";im.onerror=function(){im.remove()};im.src=src;parent.appendChild(im);return im}

@@ -26,3 +26,8 @@ dist/
 *.backup*
 *.backup.*
 *~
+
+# Archivos de prueba / no necesarios
+package-lock.json
+*.zip
+*.mp4.tmp

@@ -1,1 +1,17 @@
-*{box-sizing:border-box}body{margin:0;background:#071326;color:#edf4ff;font:16px/1.7 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.legal-wrap{width:min(900px,calc(100% - 32px));margin:0 auto;padding:42px 0 70px}.legal-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:30px}.legal-top img{width:min(210px,48vw);height:auto}.legal-top a,.legal-content a{color:#54c9ff}.legal-content{background:#0d1d35;border:1px solid #244365;border-radius:18px;padding:clamp(20px,4vw,40px)}h1,h2{line-height:1.2;color:#fff}h1{font-size:clamp(1.8rem,5vw,2.6rem)}h2{font-size:1.2rem;margin-top:28px}.legal-note{padding:14px 16px;border-left:3px solid #29bfff;background:#102844;border-radius:8px}.legal-footer{margin-top:24px;color:#aabbd1;font-size:.9rem}.legal-footer a{margin-right:16px}@media(max-width:520px){.legal-wrap{padding-top:22px}.legal-top{align-items:flex-start;flex-direction:column}}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(800px 500px at 10% 0%,rgba(31,107,255,.25),transparent 70%),#050b1f;color:#eef3ff;font:16px/1.75 "Avenir Next","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.legal-wrap{width:min(820px,calc(100% - 40px));margin:0 auto;padding:40px 0 80px}
+.legal-top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:22px;margin-bottom:44px;border-bottom:1px solid rgba(255,255,255,.14)}
+.legal-top img{width:min(150px,40vw);height:auto;display:block;filter:drop-shadow(0 4px 14px rgba(31,107,255,.5))}
+.legal-top a,.legal-content a{color:#ffd35a;text-underline-offset:3px}
+.legal-top a[lang]{font:700 12px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;border:1px solid rgba(255,255,255,.3);padding:9px 15px;border-radius:99px;color:#fff}
+.legal-top a[lang]:hover{background:#f4b81c;color:#050b1f;border-color:#f4b81c}
+.legal-content{background:transparent;border:0;padding:0}
+h1,h2{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;line-height:1.15;color:#fff;letter-spacing:-.015em}
+h1{font-size:clamp(2.1rem,6vw,3.2rem);margin:0 0 14px}
+h2{font-size:1.4rem;margin:38px 0 8px}
+p,li{color:#c4d1f0}
+.legal-note,.legal-notice{padding:16px 18px;border-left:3px solid #f4b81c;background:rgba(255,255,255,.06);border-radius:10px}
+.legal-footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(255,255,255,.14);color:#9fb0d6;font-size:.9rem}
+.legal-footer a{margin-right:18px}
+@media(max-width:520px){.legal-wrap{padding-top:24px}.legal-top{margin-bottom:30px}}
