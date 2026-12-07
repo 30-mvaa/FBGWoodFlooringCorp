@@ -1,0 +1,39 @@
+# Archivos que NO deben publicarse como assets del sitio.
+# Mismo formato que .gitignore.
+
+# Configuración y tooling
+wrangler.jsonc
+wrangler.toml
+wrangler.json
+package.json
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+README.md
+README-workers-builds.md
+.gitignore
+.assetsignore
+
+# Dependencias y metadatos
+node_modules
+.git
+.github
+.wrangler
+.dev.vars
+.dev.vars*
+
+# Sistema
+.DS_Store
+**/.DS_Store
+Thumbs.db
+
+# --- Añadido: código y documentación interna que no debe ser pública ---
+functions
+supabase
+.vscode
+_routes.json
+.env
+.env.*
+*.md
+*.backup
+*.backup*

@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+
+  // Nombre EXACTO del Worker existente en tu cuenta.
+  // No lo cambies, o Wrangler creará un Worker nuevo.
+  "name": "fbgwoodflooringcorp",
+
+  "compatibility_date": "2026-12-07",
+
+  // Sitio estático: no hay script de Worker, solo assets.
+  // El directorio "." sirve el contenido del repo tal como está
+  // (index.html en la raíz). Si tus archivos están en otra carpeta,
+  // cambia "." por "./public" o "./dist".
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS"
+  },
+
+  "observability": {
+    "enabled": true
+  }
+}
