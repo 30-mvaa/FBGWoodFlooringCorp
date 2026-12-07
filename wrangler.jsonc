@@ -11,9 +11,9 @@
   // El directorio "." sirve el contenido del repo tal como está
   // (index.html en la raíz). Si tus archivos están en otra carpeta,
   // cambia "." por "./public" o "./dist".
+  // Sin "binding": un Worker solo de assets no admite binding (haría falta "main").
   "assets": {
-    "directory": ".",
-    "binding": "ASSETS"
+    "directory": "."
   },
 
   "observability": {
