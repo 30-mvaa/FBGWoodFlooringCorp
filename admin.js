@@ -480,6 +480,9 @@
       logoutButton.textContent = t("logout");
 
       message(t("loggedOut"), "success");
+
+      // Al cerrar sesión, volver a la página principal del sitio
+      window.location.replace("index.html");
     }
   });
 
