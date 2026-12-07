@@ -42,48 +42,37 @@ qr();
 var b=document.createElement("div");b.className="lb2";b.innerHTML="<span>¿Prefieres español?</span><a href='es/'>Ver en español</a><button aria-label='Cerrar'>✕</button>";document.body.appendChild(b);
 b.querySelector("button").onclick=function(){b.remove();try{sessionStorage.setItem("lb2","1")}catch(e){}}})();
 
-/* ---- contact form (Cloudflare Pages Function) ---- */
+/* ====== FORMULARIO DE CONTACTO -> WHATSAPP ======
+   Al enviar, se abre WhatsApp con los datos ya escritos (número: WAN).
+   No usa servidor ni /api/contact, por lo que funciona en cualquier hosting. */
 document.querySelectorAll("form.nf").forEach(function(f){
   f.addEventListener("submit",function(e){
     e.preventDefault();
 
     var status=f.querySelector(".fm");
-    var submit=f.querySelector('button[type="submit"],button:not([type])');
+    var v=Object.fromEntries(new FormData(f).entries());
+    function line(label,val){return val&&String(val).trim()?label+": "+String(val).trim()+"\n":""}
 
-    if(status) status.textContent=tr("Sending…","Enviando…");
-    if(submit) submit.disabled=true;
+    var text=
+      tr("Hello FBG Wood Flooring! I would like a free estimate.\n\n",
+         "¡Hola FBG Wood Flooring! Quisiera un presupuesto gratuito.\n\n")+
+      line(tr("Name","Nombre"),v.name)+
+      line(tr("Phone","Teléfono"),v.phone)+
+      line(tr("Email","Correo"),v.email)+
+      line(tr("Service","Servicio"),v.service)+
+      line(tr("Message","Mensaje"),v.message);
 
-    var values=Object.fromEntries(new FormData(f).entries());
+    var url="https://wa.me/"+WAN+"?text="+encodeURIComponent(text.trim());
 
-    fetch("/api/contact",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify(values)
-    }).then(async function(response){
-      var result={};
-      try{result=await response.json()}catch(error){}
+    // Se abre en una pestaña nueva; si el navegador la bloquea, se abre en la misma
+    var w=window.open(url,"_blank","noopener");
+    if(!w) window.location.href=url;
 
-      if(!response.ok || !result.success){
-        throw new Error(result.error || tr(
-          "We could not send your request. Please call +1 917-861-1492.",
-          "No pudimos enviar tu solicitud. Llama al +1 917-861-1492."
-        ));
-      }
-
-      if(status) status.textContent=tr(
-        "Thank you! Your request was sent. We’ll contact you shortly.",
-        "¡Gracias! Tu solicitud fue enviada. Nos comunicaremos contigo pronto."
-      );
-
-      f.reset();
-    }).catch(function(error){
-      if(status) status.textContent=error.message || tr(
-        "Something went wrong. Please call +1 917-861-1492.",
-        "Algo salió mal. Llama al +1 917-861-1492."
-      );
-    }).finally(function(){
-      if(submit) submit.disabled=false;
-    });
+    if(status) status.textContent=tr(
+      "Opening WhatsApp… press Send in WhatsApp to deliver your request.",
+      "Abriendo WhatsApp… pulsa Enviar en WhatsApp para entregar tu solicitud."
+    );
+    f.reset();
   });
 });
 
