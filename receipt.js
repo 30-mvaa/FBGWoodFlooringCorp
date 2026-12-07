@@ -38,6 +38,11 @@
 
   date.value = localDate();
 
+  // Texto según el idioma elegido (es / en)
+  function L(es, en) {
+    return language.value === "es" ? es : en;
+  }
+
   function showStatus(message, type) {
     status.textContent = message || "";
     status.className = "receipt-status" + (type ? " " + type : "");
@@ -121,13 +126,13 @@
       var response = await fetch(url);
 
       if (!response.ok) {
-        throw new Error("El servicio de traducción no respondió correctamente.");
+        throw new Error(L("El servicio de traducción no respondió correctamente.", "The translation service did not respond correctly."));
       }
 
       var data = await response.json();
 
       if (!data.responseData || !data.responseData.translatedText) {
-        throw new Error("No se recibió una traducción válida.");
+        throw new Error(L("No se recibió una traducción válida.", "No valid translation was received."));
       }
 
       translated.push(decodeHtml(data.responseData.translatedText));
@@ -136,16 +141,26 @@
     return translated.join(" ");
   }
 
+  // Ventana flotante: el módulo se abre sobre el panel (ya no ocupa toda la pantalla)
+  function setModal(openIt) {
+    var backdrop = byId("modalBackdrop");
+    if (backdrop) backdrop.classList.toggle("hidden", !openIt);
+    document.body.classList.toggle("modal-open", openIt);
+  }
+
   openButton.addEventListener("click", function () {
+    var other = byId("budgetPanel");
+    if (other) other.classList.add("hidden");
     panel.classList.remove("hidden");
-    openButton.closest(".module-grid").classList.add("hidden");
-    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    panel.scrollTop = 0;
+    setModal(true);
+    client.focus({ preventScroll: true });
   });
 
   closeButton.addEventListener("click", function () {
     panel.classList.add("hidden");
-    openButton.closest(".module-grid").classList.remove("hidden");
-    openButton.scrollIntoView({ behavior: "smooth", block: "center" });
+    setModal(false);
+    openButton.focus({ preventScroll: true });
   });
 
   language.addEventListener("change", function () {
@@ -160,12 +175,12 @@
     var descriptionText = description.value.trim();
 
     if (!workText && !descriptionText) {
-      showStatus("Escribe el trabajo realizado o la descripción antes de traducir.", "error");
+      showStatus(L("Escribe el trabajo realizado o la descripción antes de traducir.", "Enter the work performed or the description before translating."), "error");
       return;
     }
 
     translateButton.disabled = true;
-    showStatus("Traduciendo únicamente trabajo realizado y descripción...");
+    showStatus(L("Traduciendo únicamente trabajo realizado y descripción...", "Translating only the work performed and description..."));
 
     try {
       if (workText) work.value = await translateText(workText);
@@ -179,7 +194,8 @@
     } catch (error) {
       console.error("FBG Receipt - Translation:", error);
       showStatus(
-        "No se pudo completar la traducción. Comprueba tu conexión e inténtalo de nuevo; también puedes traducir el texto manualmente.",
+        L("No se pudo completar la traducción. Comprueba tu conexión e inténtalo de nuevo; también puedes traducir el texto manualmente.",
+          "The translation could not be completed. Check your connection and try again; you can also translate the text manually."),
         "error"
       );
     } finally {
@@ -217,7 +233,7 @@
 
   async function createPdf() {
     if (!window.jspdf || !window.jspdf.jsPDF) {
-      throw new Error("No se pudo cargar la biblioteca PDF. Recarga la página e inténtalo de nuevo.");
+      throw new Error(L("No se pudo cargar la biblioteca PDF. Recarga la página e inténtalo de nuevo.", "The PDF library could not be loaded. Reload the page and try again."));
     }
 
     var spanish = language.value === "es";
@@ -386,12 +402,12 @@
     if (!form.reportValidity()) return;
 
     if (!Number.isFinite(Number(price.value)) || Number(price.value) < 0) {
-      showStatus("Ingresa un precio válido.", "error");
+      showStatus(L("Ingresa un precio válido.", "Enter a valid price."), "error");
       return;
     }
 
     if (!date.value) {
-      showStatus("Selecciona la fecha del servicio.", "error");
+      showStatus(L("Selecciona la fecha del servicio.", "Select the service date."), "error");
       return;
     }
 
@@ -410,7 +426,7 @@
       );
     } catch (error) {
       console.error("FBG Receipt - PDF:", error);
-      showStatus(error.message || "No se pudo generar el PDF.", "error");
+      showStatus(error.message || L("No se pudo generar el PDF.", "The PDF could not be generated."), "error");
     } finally {
       generateButton.disabled = false;
     }
@@ -445,11 +461,11 @@
         });
       } catch (error) {
         if (error.name !== "AbortError") {
-          showStatus("No se pudo abrir la opción para compartir. Descarga el PDF y adjúntalo manualmente.", "error");
+          showStatus(L("No se pudo abrir la opción para compartir. Descarga el PDF y adjúntalo manualmente.", "Sharing could not be opened. Download the PDF and attach it manually."), "error");
         }
       }
     } else {
-      showStatus("Este navegador no permite compartir archivos dictamente. Descarga el PDF y adjúntalo a WhatsApp o correo.");
+      showStatus(L("Este navegador no permite compartir archivos directamente. Descarga el PDF y adjúntalo a WhatsApp o correo.", "This browser cannot share files directly. Download the PDF and attach it to WhatsApp or email."));
       downloadButton.click();
     }
   });

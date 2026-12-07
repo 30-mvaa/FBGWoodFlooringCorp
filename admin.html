@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#221811">
-  <title>Acceso administrativo | FBG Wood Flooring Corp.</title>
+  <title data-i18n="docTitle">Acceso administrativo | FBG Wood Flooring Corp.</title>
   <link rel="stylesheet" href="admin.css">
 </head>
 <body>
@@ -14,65 +14,73 @@
       <aside class="login-aside" aria-hidden="true">
         <a class="brand" href="./" tabindex="-1"><img src="assets/logo-fbg.png" alt=""></a>
         <div class="aside-copy">
-          <span class="aside-kicker">Portal administrativo</span>
-          <p>Comprobantes y presupuestos para tus clientes, en un solo lugar.</p>
+          <span class="aside-kicker" data-i18n="asideKicker">Portal administrativo</span>
+          <p data-i18n="asideCopy">Comprobantes y presupuestos para tus clientes, en un solo lugar.</p>
         </div>
       </aside>
       <div class="login-main">
-        <a class="back-link top" href="./">← Volver al sitio web</a>
-        <div class="eyebrow">ÁREA PRIVADA</div>
-        <h1>Acceso administrativo</h1>
-        <p class="intro">Ingresa con el correo empresarial autorizado. Te enviaremos un código temporal a Telegram.</p>
+        <div class="login-top">
+          <a class="back-link top" href="./" data-i18n="backSite">← Volver al sitio web</a>
+          <!-- SELECTOR DE IDIOMA (ES / EN) — lo controla admin.js -->
+          <div class="lang-switch" role="group" aria-label="Idioma / Language"><button type="button" data-lang="es">ES</button><button type="button" data-lang="en">EN</button></div>
+        </div>
+        <div class="eyebrow" data-i18n="eyebrow">ÁREA PRIVADA</div>
+        <h1 data-i18n="loginTitle">Acceso administrativo</h1>
+        <p class="intro" data-i18n="loginIntro">Ingresa con el correo empresarial autorizado. Te enviaremos un código temporal a Telegram.</p>
         <form id="emailForm">
-          <label for="adminEmail">Correo empresarial</label>
-          <input id="adminEmail" name="email" type="email" autocomplete="username" placeholder="correo@empresa.com" required>
-          <button class="primary" type="submit" id="requestButton">Enviar código a Telegram</button>
+          <label for="adminEmail" data-i18n="emailLabel">Correo empresarial</label>
+          <input id="adminEmail" name="email" type="email" autocomplete="username" placeholder="correo@empresa.com" data-i18n-ph="emailPh" required>
+          <button class="primary" type="submit" id="requestButton" data-i18n="requestBtn">Enviar código a Telegram</button>
         </form>
         <form id="otpForm" class="hidden">
-          <label for="otpCode">Código de verificación</label>
+          <label for="otpCode" data-i18n="otpLabel">Código de verificación</label>
           <input id="otpCode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="••••••" required>
-          <p class="hint">El código es temporal y solo puede utilizarse una vez.</p>
-          <button class="primary" type="submit" id="verifyButton">Verificar e ingresar</button>
-          <button class="text-button" type="button" id="backButton">Cambiar correo</button>
+          <p class="hint" data-i18n="otpHint">El código es temporal y solo puede utilizarse una vez.</p>
+          <button class="primary" type="submit" id="verifyButton" data-i18n="verifyBtn">Verificar e ingresar</button>
+          <button class="text-button" type="button" id="backButton" data-i18n="changeEmail">Cambiar correo</button>
         </form>
         <p class="status" id="status" role="status" aria-live="polite"></p>
-        <div class="security-note"><span aria-hidden="true"></span> Acceso restringido · Sesión protegida</div>
+        <div class="security-note"><span aria-hidden="true"></span> <i data-i18n="secNote">Acceso restringido · Sesión protegida</i></div>
       </div>
     </section>
     <section class="dashboard hidden" id="dashboard">
       <header class="dash-header">
-        <div class="dash-id"><img class="dash-logo" src="assets/logo-fbg.png" alt="FBG Wood Flooring Corp."><div><div class="eyebrow">FBG WOOD FLOORING CORP.</div><h1>Panel administrativo</h1><p>Centro de gestión del negocio</p></div></div>
-        <button type="button" class="logout" id="logoutButton">Cerrar sesión</button>
+        <div class="dash-id"><img class="dash-logo" src="assets/logo-fbg.png" alt="FBG Wood Flooring Corp."><div><div class="eyebrow">FBG WOOD FLOORING CORP.</div><h1 data-i18n="dashTitle">Panel administrativo</h1><p data-i18n="dashSub">Centro de gestión del negocio</p></div></div>
+        <div class="dash-tools">
+          <div class="lang-switch" role="group" aria-label="Idioma / Language"><button type="button" data-lang="es">ES</button><button type="button" data-lang="en">EN</button></div>
+          <button type="button" class="logout" id="logoutButton" data-i18n="logout">Cerrar sesión</button>
+        </div>
       </header>
-      <div class="welcome"><span class="welcome-icon">✓</span><div><strong>Acceso verificado</strong><p>La autenticación fue aceptada por el servidor.</p></div></div>
+      <div class="welcome"><span class="welcome-icon">✓</span><div><strong data-i18n="verified">Acceso verificado</strong><p data-i18n="verifiedSub">La autenticación fue aceptada por el servidor.</p></div></div>
       <div class="module-grid receipt-module-grid">
         <button type="button" class="module module-action" id="openReceiptButton">
           <span class="module-number">01</span>
-          <h2>Comprobantes de servicio</h2>
-          <p>Crear un comprobante PDF en inglés o español y compartirlo con el cliente.</p>
-          <small>Abrir generador →</small>
+          <h2 data-i18n="m1Title">Comprobantes de servicio</h2>
+          <p data-i18n="m1Text">Crear un comprobante PDF en inglés o español y compartirlo con el cliente.</p>
+          <small data-i18n="openGen">Abrir generador →</small>
         </button>
         <button type="button" class="module module-action" id="openBudgetButton">
           <span class="module-number">02</span>
-          <h2>Realizar presupuesto</h2>
-          <p>Crear presupuestos con servicios, materiales y precios.</p>
-          <small>Abrir generador →</small>
+          <h2 data-i18n="m2Title">Realizar presupuesto</h2>
+          <p data-i18n="m2Text">Crear presupuestos con servicios, materiales y precios.</p>
+          <small data-i18n="openGen">Abrir generador →</small>
         </button>
       </div>
 
-      <section class="receipt-panel hidden" id="receiptPanel" aria-labelledby="receiptTitle">
+      <!-- ======== MÓDULO 1 · COMPROBANTES (ventana flotante) ======== -->
+      <section class="receipt-panel hidden" id="receiptPanel" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
         <div class="receipt-heading">
           <div>
             <div class="eyebrow">FBG WOOD FLOORING CORP.</div>
             <h2 id="receiptTitle">Generador de comprobantes</h2>
-            <p>Completa los datos del servicio para crear un PDF.</p>
+            <p data-i18n="rIntro">Completa los datos del servicio para crear un PDF.</p>
           </div>
-          <button type="button" class="logout" id="closeReceiptButton">Volver</button>
+          <button type="button" class="logout modal-close" id="closeReceiptButton" data-i18n="back" aria-label="Cerrar / Close">Volver</button>
         </div>
 
         <form id="receiptForm">
           <div class="receipt-field">
-            <label for="receiptLanguage">Idioma del comprobante</label>
+            <label for="receiptLanguage" data-i18n="rLang">Idioma del comprobante</label>
             <select id="receiptLanguage" name="language">
               <option value="en">English</option>
               <option value="es">Español</option>
@@ -118,23 +126,24 @@
               <button type="button" class="primary" id="shareReceiptButton">Share PDF</button>
             </div>
           </div>
-          <p class="receipt-privacy">No guardamos los datos del cliente ni el comprobante en una base de datos. La traducción externa solo recibe los campos de trabajo realizado y descripción.</p>
+          <p class="receipt-privacy" data-i18n="rPrivacy">No guardamos los datos del cliente ni el comprobante en una base de datos. La traducción externa solo recibe los campos de trabajo realizado y descripción.</p>
         </form>
       </section>
 
 
-      <section class="receipt-panel hidden" id="budgetPanel">
+      <!-- ======== MÓDULO 2 · PRESUPUESTOS (ventana flotante) ======== -->
+      <section class="receipt-panel hidden" id="budgetPanel" role="dialog" aria-modal="true" aria-label="Generador de presupuestos">
         <div class="receipt-heading">
           <div>
             <div class="eyebrow">FBG WOOD FLOORING CORP.</div>
             <h2>Generador de presupuestos</h2>
             <p>Prepara una cotización para tu cliente.</p>
           </div>
-          <button type="button" class="logout" id="closeBudgetButton">Volver</button>
+          <button type="button" class="logout modal-close" id="closeBudgetButton" aria-label="Cerrar / Close">Volver</button>
         </div>
         <form id="budgetForm">
           <div class="receipt-field">
-            <label for="budgetLanguage">Idioma / Language</label>
+            <label for="budgetLanguage" data-i18n="bLang">Idioma del presupuesto</label>
             <select id="budgetLanguage" name="language">
               <option value="es">Español</option>
               <option value="en">English</option>
@@ -187,7 +196,10 @@
         </form>
       </section>
 
-      <p class="dash-foot">Los comprobantes se generan en este dispositivo y no se almacenan en el sistema.</p>
+      <!-- Fondo oscuro detrás de la ventana flotante (clic = cerrar) -->
+      <div class="modal-backdrop hidden" id="modalBackdrop"></div>
+
+      <p class="dash-foot" data-i18n="foot">Los comprobantes se generan en este dispositivo y no se almacenan en el sistema.</p>
     </section>
   </main>
   <script src="admin-config.js"></script>

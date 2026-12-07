@@ -112,17 +112,26 @@
     });
   }
 
+  // Ventana flotante: el módulo se abre sobre el panel (ya no ocupa toda la pantalla)
+  function setModal(openIt) {
+    var backdrop = document.getElementById("modalBackdrop");
+    if (backdrop) backdrop.classList.toggle("hidden", !openIt);
+    document.body.classList.toggle("modal-open", openIt);
+  }
+
   function openPanel() {
-    if (moduleGrid) moduleGrid.classList.add("hidden");
     if (receiptPanel) receiptPanel.classList.add("hidden");
     panel.classList.remove("hidden");
-    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    panel.scrollTop = 0;
+    setModal(true);
+    var first = document.getElementById("budgetClient");
+    if (first) first.focus({ preventScroll: true });
   }
 
   function closePanel() {
     panel.classList.add("hidden");
-    if (moduleGrid) moduleGrid.classList.remove("hidden");
-    if (receiptPanel) receiptPanel.classList.add("hidden");
+    setModal(false);
+    if (openButton) openButton.focus({ preventScroll: true });
   }
 
   function addRow() {

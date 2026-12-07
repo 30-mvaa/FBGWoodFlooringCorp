@@ -28,6 +28,113 @@
   var pendingEmail = "";
 
   // ==========================================
+  // IDIOMA (ES / EN) — textos del panel
+  // Los elementos HTML con data-i18n="clave" se traducen solos.
+  // Los generadores (receipt.js / budget.js) siguen el mismo idioma.
+  // ==========================================
+
+  var LANG_KEY = "fbgAdminLang";
+  var I18N = {
+    es: {
+      docTitle: "Acceso administrativo | FBG Wood Flooring Corp.",
+      asideKicker: "Portal administrativo", asideCopy: "Comprobantes y presupuestos para tus clientes, en un solo lugar.",
+      backSite: "← Volver al sitio web", eyebrow: "ÁREA PRIVADA", loginTitle: "Acceso administrativo",
+      loginIntro: "Ingresa con el correo empresarial autorizado. Te enviaremos un código temporal a Telegram.",
+      emailLabel: "Correo empresarial", emailPh: "correo@empresa.com", requestBtn: "Enviar código a Telegram",
+      otpLabel: "Código de verificación", otpHint: "El código es temporal y solo puede utilizarse una vez.",
+      verifyBtn: "Verificar e ingresar", changeEmail: "Cambiar correo", secNote: "Acceso restringido · Sesión protegida",
+      dashTitle: "Panel administrativo", dashSub: "Centro de gestión del negocio", logout: "Cerrar sesión",
+      verified: "Acceso verificado", verifiedSub: "La autenticación fue aceptada por el servidor.",
+      m1Title: "Comprobantes de servicio", m1Text: "Crear un comprobante PDF en inglés o español y compartirlo con el cliente.",
+      m2Title: "Realizar presupuesto", m2Text: "Crear presupuestos con servicios, materiales y precios.", openGen: "Abrir generador →",
+      rIntro: "Completa los datos del servicio para crear un PDF.", back: "Volver", rLang: "Idioma del comprobante",
+      bLang: "Idioma del presupuesto",
+      rPrivacy: "No guardamos los datos del cliente ni el comprobante en una base de datos. La traducción externa solo recibe los campos de trabajo realizado y descripción.",
+      foot: "Los comprobantes se generan en este dispositivo y no se almacenan en el sistema.",
+      notConfigured: "El servicio de autenticación no está configurado.", netError: "No se pudo conectar con el servidor. Verifica tu conexión.",
+      serverError: "Error del servidor. Código HTTP: ", needEmail: "Ingresa tu correo electrónico.", sending: "Enviando…",
+      codeSent: "Si el correo está autorizado, recibirás un código temporal por Telegram.", requestFail: "No se pudo solicitar el código.",
+      needCodeFirst: "Primero debes solicitar un código de acceso.", badCode6: "Ingresa un código válido de seis dígitos.",
+      verifying: "Verificando…", noSession: "El servidor no devolvió una sesión válida.", sessionInvalid: "No se pudo validar la sesión creada.",
+      wrongCode: "Código incorrecto o vencido.", loggingOut: "Cerrando sesión…", loggedOut: "Sesión cerrada.",
+      noAuthConfig: "No se pudo configurar la conexión de autenticación.", expired: "Tu sesión expiró. Solicita un nuevo código.",
+      checkFail: "No se pudo comprobar tu sesión. Vuelve a iniciar sesión."
+    },
+    en: {
+      docTitle: "Admin access | FBG Wood Flooring Corp.",
+      asideKicker: "Admin portal", asideCopy: "Receipts and estimates for your customers, all in one place.",
+      backSite: "← Back to website", eyebrow: "PRIVATE AREA", loginTitle: "Admin access",
+      loginIntro: "Sign in with your authorized business email. We will send a temporary code to Telegram.",
+      emailLabel: "Business email", emailPh: "email@company.com", requestBtn: "Send code to Telegram",
+      otpLabel: "Verification code", otpHint: "The code is temporary and can only be used once.",
+      verifyBtn: "Verify and sign in", changeEmail: "Change email", secNote: "Restricted access · Protected session",
+      dashTitle: "Admin panel", dashSub: "Business management center", logout: "Sign out",
+      verified: "Access verified", verifiedSub: "The server accepted your authentication.",
+      m1Title: "Service receipts", m1Text: "Create a PDF receipt in English or Spanish and share it with the customer.",
+      m2Title: "Create an estimate", m2Text: "Create estimates with services, materials and prices.", openGen: "Open generator →",
+      rIntro: "Fill in the service details to create a PDF.", back: "Back", rLang: "Receipt language",
+      bLang: "Estimate language",
+      rPrivacy: "We do not store customer data or the receipt in a database. The external translation only receives the work performed and description fields.",
+      foot: "Receipts are generated on this device and are not stored in the system.",
+      notConfigured: "The authentication service is not configured.", netError: "Could not reach the server. Check your connection.",
+      serverError: "Server error. HTTP code: ", needEmail: "Enter your email address.", sending: "Sending…",
+      codeSent: "If the email is authorized, you will receive a temporary code on Telegram.", requestFail: "Could not request the code.",
+      needCodeFirst: "Request an access code first.", badCode6: "Enter a valid six-digit code.",
+      verifying: "Verifying…", noSession: "The server did not return a valid session.", sessionInvalid: "The new session could not be validated.",
+      wrongCode: "Incorrect or expired code.", loggingOut: "Signing out…", loggedOut: "Signed out.",
+      noAuthConfig: "The authentication connection could not be set up.", expired: "Your session expired. Request a new code.",
+      checkFail: "Could not verify your session. Please sign in again."
+    }
+  };
+
+  // Idioma por defecto: INGLÉS (se cambia con el selector ES / EN y se recuerda)
+  var lang = "en";
+  try { lang = localStorage.getItem(LANG_KEY) === "es" ? "es" : "en"; } catch (e) {}
+
+  function t(key) {
+    return (I18N[lang] && I18N[lang][key]) || I18N.es[key] || key;
+  }
+
+  // Sincroniza el idioma de los generadores (PDF) con el del panel
+  function syncGenerators() {
+    ["receiptLanguage", "budgetLanguage"].forEach(function (id) {
+      var sel = document.getElementById(id);
+      if (sel && sel.value !== lang) {
+        sel.value = lang;
+        sel.dispatchEvent(new Event("change"));
+      }
+    });
+  }
+
+  function applyLang(fromUser) {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      el.textContent = t(el.getAttribute("data-i18n"));
+    });
+    document.querySelectorAll("[data-i18n-ph]").forEach(function (el) {
+      el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph")));
+    });
+    document.querySelectorAll(".lang-switch button").forEach(function (b) {
+      var on = b.getAttribute("data-lang") === lang;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if (fromUser) { status.textContent = ""; syncGenerators(); }
+  }
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".lang-switch button");
+    if (!b) return;
+    lang = b.getAttribute("data-lang") === "en" ? "en" : "es";
+    try { localStorage.setItem(LANG_KEY, lang); } catch (err) {}
+    applyLang(true);
+  });
+
+  // receipt.js y budget.js cargan después (defer): se sincronizan al terminar de cargar
+  document.addEventListener("DOMContentLoaded", function () { applyLang(false); syncGenerators(); });
+  window.FBG_ADMIN_T = function () { return lang; };
+
+  // ==========================================
   // VALIDACIÓN DE ELEMENTOS
   // ==========================================
 
@@ -84,7 +191,7 @@
   async function callFunction(name, payload) {
     if (!endpointReady()) {
       throw new Error(
-        "El servicio de autenticación no está configurado."
+        t("notConfigured")
       );
     }
 
@@ -104,7 +211,7 @@
       );
     } catch (error) {
       throw new Error(
-        "No se pudo conectar con el servidor. Verifica tu conexión."
+        t("netError")
       );
     }
 
@@ -120,7 +227,7 @@
       throw new Error(
         data.error ||
         data.message ||
-        "Error del servidor. Código HTTP: " + response.status
+        t("serverError") + response.status
       );
     }
 
@@ -176,7 +283,7 @@
 
     if (!endpointReady()) {
       message(
-        "El servicio de autenticación no está configurado.",
+        t("notConfigured"),
         "error"
       );
       return;
@@ -185,12 +292,12 @@
     pendingEmail = emailInput.value.trim().toLowerCase();
 
     if (!pendingEmail) {
-      message("Ingresa tu correo electrónico.", "error");
+      message(t("needEmail"), "error");
       return;
     }
 
     requestButton.disabled = true;
-    requestButton.textContent = "Enviando…";
+    requestButton.textContent = t("sending");
     message("");
 
     try {
@@ -205,7 +312,7 @@
       otpForm.classList.remove("hidden");
 
       message(
-        "Si el correo está autorizado, recibirás un código temporal por Telegram.",
+        t("codeSent"),
         "success"
       );
 
@@ -215,13 +322,13 @@
       console.error("FBG Admin - Solicitud OTP:", error);
 
       message(
-        error.message || "No se pudo solicitar el código.",
+        error.message || t("requestFail"),
         "error"
       );
 
     } finally {
       requestButton.disabled = false;
-      requestButton.textContent = "Enviar código a Telegram";
+      requestButton.textContent = t("requestBtn");
     }
   });
 
@@ -234,7 +341,7 @@
 
     if (!endpointReady()) {
       message(
-        "El servicio de autenticación no está configurado.",
+        t("notConfigured"),
         "error"
       );
       return;
@@ -244,7 +351,7 @@
 
     if (!pendingEmail) {
       message(
-        "Primero debes solicitar un código de acceso.",
+        t("needCodeFirst"),
         "error"
       );
       showEmailForm();
@@ -253,14 +360,14 @@
 
     if (!/^\d{6}$/.test(code)) {
       message(
-        "Ingresa un código válido de seis dígitos.",
+        t("badCode6"),
         "error"
       );
       return;
     }
 
     verifyButton.disabled = true;
-    verifyButton.textContent = "Verificando…";
+    verifyButton.textContent = t("verifying");
     message("");
 
     try {
@@ -279,7 +386,7 @@
         !result.sessionToken
       ) {
         throw new Error(
-          "El servidor no devolvió una sesión válida."
+          t("noSession")
         );
       }
 
@@ -290,7 +397,7 @@
 
       if (!valid) {
         throw new Error(
-          "No se pudo validar la sesión creada."
+          t("sessionInvalid")
         );
       }
 
@@ -310,13 +417,13 @@
       console.error("FBG Admin - Verificación OTP:", error);
 
       message(
-        error.message || "Código incorrecto o vencido.",
+        error.message || t("wrongCode"),
         "error"
       );
 
     } finally {
       verifyButton.disabled = false;
-      verifyButton.textContent = "Verificar e ingresar";
+      verifyButton.textContent = t("verifyBtn");
     }
   });
 
@@ -337,7 +444,7 @@
     var token = sessionStorage.getItem(SESSION_KEY);
 
     logoutButton.disabled = true;
-    logoutButton.textContent = "Cerrando sesión…";
+    logoutButton.textContent = t("loggingOut");
 
     try {
       if (token && endpointReady()) {
@@ -370,9 +477,9 @@
       showEmailForm();
 
       logoutButton.disabled = false;
-      logoutButton.textContent = "Cerrar sesión";
+      logoutButton.textContent = t("logout");
 
-      message("Sesión cerrada.", "success");
+      message(t("loggedOut"), "success");
     }
   });
 
@@ -393,7 +500,7 @@
       showLogin();
 
       message(
-        "No se pudo configurar la conexión de autenticación.",
+        t("noAuthConfig"),
         "error"
       );
 
@@ -411,7 +518,7 @@
         showLogin();
 
         message(
-          "Tu sesión expiró. Solicita un nuevo código.",
+          t("expired"),
           "error"
         );
       }
@@ -426,16 +533,39 @@
       showLogin();
 
       message(
-        "No se pudo comprobar tu sesión. Vuelve a iniciar sesión.",
+        t("checkFail"),
         "error"
       );
     }
   }
 
+
+  // ==========================================
+  // VENTANAS FLOTANTES (módulos): cerrar con Esc o clic en el fondo
+  // ==========================================
+
+  function closeOpenModule() {
+    var open = document.querySelector(".receipt-panel:not(.hidden)");
+    if (!open) return;
+    var btn = open.querySelector(".modal-close");
+    if (btn) btn.click();
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeOpenModule();
+  });
+
+  var backdrop = document.getElementById("modalBackdrop");
+  if (backdrop) backdrop.addEventListener("click", closeOpenModule);
+
+  // Al cerrar sesión, cerrar cualquier módulo abierto
+  logoutButton.addEventListener("click", closeOpenModule);
+
   // ==========================================
   // INICIALIZACIÓN
   // ==========================================
 
+  applyLang(false);
   showLogin();
   restoreSession();
 
