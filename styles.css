@@ -410,3 +410,31 @@ footer a{display:block;padding:4px 0;color:#cdd8f0;transition:all .2s}footer a:h
   #vtr{padding:60px 20px 80px;gap:26px}#vtr .vc{flex-basis:62vw}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .rv,.js .rv-l{opacity:1;transform:none}}
+
+/* ===========================================================
+   GOOGLE BUSINESS (#google) — tarjeta de perfil + mapa bajo demanda
+   =========================================================== */
+.gbp .hd{margin-bottom:40px}
+.gbp-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:stretch}
+.gbp-card{padding:32px 30px;border:1px solid var(--line);border-radius:26px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.03));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;flex-direction:column;gap:24px}
+.gbp-brand{display:flex;align-items:center;gap:14px}
+.gbp-pin{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--gold);color:#050b1f}
+.gbp-brand b{display:block;font:700 19px/1.2 var(--serif);color:#fff}
+.gbp-brand small{display:block;margin-top:3px;color:var(--mut);font-size:13px}
+.gbp-facts{margin:0;display:grid;gap:0}
+.gbp-facts div{display:grid;grid-template-columns:130px 1fr;gap:16px;padding:13px 0;border-top:1px solid var(--line)}
+.gbp-facts dt{font:700 11px/1.5 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--gold);padding-top:3px}
+.gbp-facts dd{margin:0;color:var(--tx);font-size:15px}
+.gbp-facts a{color:#fff;text-underline-offset:3px}
+.gbp-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}
+.gbp-actions .btn{padding:13px 22px;font-size:13px}
+.gbp-map{position:relative;min-height:380px;border:1px solid var(--line);border-radius:26px;overflow:hidden;background:
+  radial-gradient(120% 90% at 30% 20%,rgba(31,107,255,.28),transparent 60%),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 44px),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 1px,transparent 1px 44px),#081231}
+.gbp-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+.gbp-fallback p{margin:0;max-width:300px;color:var(--mut);font-size:12.5px}
+.gbp-fallback a{color:#fff}
+.gbp-map iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:grayscale(.15) contrast(1.05)}
+@media(max-width:860px){.gbp-grid{grid-template-columns:minmax(0,1fr)}.gbp-map{min-height:320px}}
+@media(max-width:520px){.gbp-card{padding:24px 20px}.gbp-facts div{grid-template-columns:1fr;gap:4px}.gbp-actions .btn{flex:1 1 100%;text-align:center}}

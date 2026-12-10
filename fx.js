@@ -122,6 +122,19 @@
     vt.addEventListener("scroll",up,{passive:true});addEventListener("resize",up);setTimeout(up,60);
   }
 
+
+  /* ---------------- Google Business: mapa con carga bajo demanda ----------------
+     El iframe de Google Maps solo se crea cuando el visitante pulsa el botón. */
+  $$(".gbp-map").forEach(function(box){
+    var btn=$(".gbp-load",box);if(!btn)return;
+    btn.addEventListener("click",function(){
+      var f=document.createElement("iframe");
+      f.src=box.getAttribute("data-src");f.title=box.getAttribute("data-title")||"Google Maps";
+      f.loading="lazy";f.referrerPolicy="no-referrer-when-downgrade";f.allowFullscreen=true;
+      box.innerHTML="";box.appendChild(f);box.classList.add("on");
+    });
+  });
+
   /* scroll-linked: progress bar + parallax on the process photo */
   var ph=$(".ph img");
   function onScroll(){
