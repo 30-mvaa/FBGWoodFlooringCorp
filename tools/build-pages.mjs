@@ -97,7 +97,7 @@ function headHtml(o) {
   const { lang, title, desc, url, alt, schema } = o;
   const t = T[lang], U = origin + url;
   const alts = `<link rel="alternate" hreflang="en" href="${origin}${alt.en}"><link rel="alternate" hreflang="es" href="${origin}${alt.es}"><link rel="alternate" hreflang="x-default" href="${origin}${alt.en}">`;
-  const img = origin + "/assets/og-fbg.webp";
+  const img = origin + "/assets/og-fbg.webp?v=9";
   return `<!DOCTYPE html>
 <html lang="${lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -111,7 +111,7 @@ ${alts}
 <meta property="og:site_name" content="FBG Wood Flooring Corp."><meta property="og:locale" content="${t.locale}"><meta property="og:image" content="${img}"><meta property="og:image:alt" content="FBG Wood Flooring Corp. hardwood and vinyl flooring">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${img}">
 <meta name="geo.region" content="US-NY"><meta name="geo.placename" content="Bronx, New York"><meta name="geo.position" content="40.8448;-73.8648"><meta name="ICBM" content="40.8448, -73.8648">
-<link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<link rel="icon" type="image/png" href="/assets/favicon.png?v=9"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=9"><link rel="manifest" href="/site.webmanifest">
 <script type="application/ld+json" id="ld-page">${JSON.stringify(schema)}</script>
 <script>document.documentElement.classList.add("js")</script><link rel="stylesheet" href="/styles.css?v=8"></head>`;
 }

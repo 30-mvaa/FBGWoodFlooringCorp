@@ -38,7 +38,7 @@ const pages = [
 ].filter((p) => fs.existsSync(P(p.f)));
 
 const START = "<!-- seo-domain:start -->", END = "<!-- seo-domain:end -->";
-const IMG = origin + "/assets/og-fbg.webp";
+const IMG = origin + "/assets/og-fbg.webp?v=9";
 
 for (const pg of pages) {
   let s = fs.readFileSync(P(pg.f), "utf8");

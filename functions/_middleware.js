@@ -24,7 +24,7 @@ export async function onRequest(context) {
 
   const origin = requestUrl.origin;
   const canonical = origin + page.canonical;
-  const image = origin + "/assets/og-fbg.webp";
+  const image = origin + "/assets/og-fbg.webp?v=9";
   const alternates = page.canonical === "/" || page.canonical === "/es/"
     ? `<link rel="alternate" hreflang="en" href="${origin}/"><link rel="alternate" hreflang="es" href="${origin}/es/"><link rel="alternate" hreflang="x-default" href="${origin}/">`
     : "";

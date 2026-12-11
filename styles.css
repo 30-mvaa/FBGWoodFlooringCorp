@@ -471,3 +471,9 @@ footer .credit a:hover{transform:none;opacity:.9}
 .credit img{display:block;height:35px;width:auto}
 .cr-wa{width:32px;height:32px;justify-content:center;border-radius:50%;background:#25d366;color:#fff!important}
 .cr-wa:hover{filter:brightness(1.1)}
+
+/* ===== New round logo (square) ===== */
+.lg img{height:64px}
+.wm{height:96px}
+.chd .av{background:#fff}
+@media(max-width:900px){.lg img{height:52px}.wm{height:80px}}

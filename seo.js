@@ -9,7 +9,7 @@
     function meta(attr,name,val){var m=document.createElement("meta");m.setAttribute(attr,name);m.content=val;h.appendChild(m)}
     if(!has('link[rel="canonical"]')){var l=document.createElement("link");l.rel="canonical";l.href=o+path;h.appendChild(l)}
     if(!has('meta[property="og:url"]'))meta("property","og:url",o+path);
-    var img=o+"/assets/og-fbg.webp";
+    var img=o+"/assets/og-fbg.webp?v=9";
     if(!has('meta[property="og:image"]')){meta("property","og:image",img);meta("property","og:image:alt","FBG Wood Flooring Corp. hardwood and vinyl flooring")}
     if(!has('meta[name="twitter:image"]'))meta("name","twitter:image",img);
     // hreflang debe ser absoluto
