@@ -36,4 +36,4 @@ Allow: /
 
 # La línea "Sitemap:" la añade tools/set-domain.mjs cuando se define el dominio.
 
-Sitemap: https://www.tudominio.com/sitemap.xml
+Sitemap: https://fbgwoodflooringcorp.com/sitemap.xml
