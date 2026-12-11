@@ -463,3 +463,11 @@ footer a{display:block;padding:4px 0;color:#cdd8f0;transition:all .2s}footer a:h
 .more-links a{border:1px solid var(--line2);padding:9px 18px;border-radius:99px;font-size:14px;background:rgba(255,255,255,.04);color:var(--tx);text-decoration:none;transition:all .25s}
 .more-links a:hover{background:var(--gold);color:#050b1f;border-color:var(--gold)}
 @media(max-width:860px){.pg-gal{grid-template-columns:1fr}.rel{grid-template-columns:1fr}.sub-hero h1{max-width:none}}
+
+/* ---- crédito del desarrollador en el footer ---- */
+.credit{display:flex;align-items:center;justify-content:center;gap:12px;padding-top:18px;margin-top:6px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut)}
+footer .credit a{display:inline-flex;align-items:center;padding:0;transform:none}
+footer .credit a:hover{transform:none;opacity:.9}
+.credit img{display:block;height:35px;width:auto}
+.cr-wa{width:32px;height:32px;justify-content:center;border-radius:50%;background:#25d366;color:#fff!important}
+.cr-wa:hover{filter:brightness(1.1)}

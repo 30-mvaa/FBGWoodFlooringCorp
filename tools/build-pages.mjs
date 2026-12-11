@@ -113,7 +113,7 @@ ${alts}
 <meta name="geo.region" content="US-NY"><meta name="geo.placename" content="Bronx, New York"><meta name="geo.position" content="40.8448;-73.8648"><meta name="ICBM" content="40.8448, -73.8648">
 <link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
 <script type="application/ld+json" id="ld-page">${JSON.stringify(schema)}</script>
-<script>document.documentElement.classList.add("js")</script><link rel="stylesheet" href="/styles.css?v=7"></head>`;
+<script>document.documentElement.classList.add("js")</script><link rel="stylesheet" href="/styles.css?v=8"></head>`;
 }
 function provider() {
   return { "@type": "HomeAndConstructionBusiness", "@id": origin + "/#business", name: "FBG Wood Flooring Corp.", telephone: "+1-917-861-1492", url: origin + "/" };
