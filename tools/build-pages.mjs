@@ -13,6 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { services, areas } from "./pages-content.mjs";
+import { about, projects, guidesIndex, guides, DATE } from "./pages-extra.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const R = (f) => fs.readFileSync(path.join(root, f), "utf8");
@@ -178,7 +179,80 @@ function pageArea(a, lang) {
   manifest.push({ f: c.slug + "/index.html", url, lang, alt });
 }
 
+
+/* ---------------------------- SOBRE NOSOTROS · PROYECTOS · GUÍAS ---------------------------- */
+const TX = {
+  en: { about: "About us", projects: "Projects", guides: "Guides", moreGuides: "More guides", ourServices: "Services", faq: "Questions", readMore: "Read guide", cta: "Need help with your floor?" },
+  es: { about: "Sobre nosotros", projects: "Proyectos", guides: "Guías", moreGuides: "Más guías", ourServices: "Servicios", faq: "Preguntas", readMore: "Leer guía", cta: "¿Necesitas ayuda con tu piso?" },
+};
+function secHtml(sections, lang) {
+  return sections.map((x, i) => {
+    const ps = (x.p || []).map((t) => `<p class="lead"${"" }>${esc(t)}</p>`).join("");
+    const ul = x.ul ? `<ul class="ck2">${x.ul.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : "";
+    const sv = x.svc ? `<ul class="ck2">${services.map((s) => `<li><a href="${urlOf(s[lang].slug)}">${esc(s[lang].nav)}</a></li>`).join("")}</ul>` : "";
+    return `<section class="s${i % 2 ? " soft" : ""}"><div class="w nrw"><div class="hd"><h2>${esc(x.h)}</h2></div>${ps}${ul}${sv}</div></section>`;
+  }).join("\n");
+}
+function heroHtml(lang, crumbs, eb, h1, lead) {
+  const t = T[lang];
+  const c = crumbs.map(([n, u], i) => (i === crumbs.length - 1 ? `<span>${esc(n)}</span>` : `<a href="${u}">${esc(n)}</a>`)).join("<i>›</i>");
+  return `<section class="s sub-hero"><div class="w"><nav class="crumbs" aria-label="Breadcrumb">${c}</nav><p class="eb">${esc(eb)}</p><h1>${esc(h1)}</h1><p class="lead">${esc(lead)}</p>${ctaHtml(lang)}</div></section>`;
+}
+function genericSchema({ lang, url, type, name, desc, crumbs, faq, extra = {} }) {
+  const g = [
+    Object.assign({ "@type": type, name, headline: name, description: desc, url: origin + url, inLanguage: lang, isPartOf: { "@id": origin + "/#website" }, about: { "@id": origin + "/#business" }, publisher: { "@id": origin + "/#business" } }, extra),
+    { "@type": "BreadcrumbList", itemListElement: crumbs.map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: origin + u })) },
+  ];
+  if (faq && faq.length) g.push({ "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
+  return { "@context": "https://schema.org", "@graph": g };
+}
+function emit(lang, c, alt, main, schema) {
+  const url = urlOf(c.slug);
+  fs.mkdirSync(path.join(root, c.slug), { recursive: true });
+  write(c.slug, assemble(lang, headHtml({ lang, title: c.title, desc: c.desc, url, alt, schema }), main, alt));
+  manifest.push({ f: c.slug + "/index.html", url, lang, alt });
+}
+function relMini(lang, ids, currentGuide) {
+  const t = TX[lang];
+  const sv = ids.map((id) => services.find((s) => s.id === id)).filter(Boolean).map((s) => `<a href="${urlOf(s[lang].slug)}">${esc(s[lang].nav)}</a>`).join("");
+  const gd = guides.filter((g) => g.id !== currentGuide).map((g) => `<a href="${urlOf(g[lang].slug)}">${esc(g[lang].nav)}</a>`).join("");
+  return `<section class="s soft"><div class="w"><div class="rel"><div><h3>${t.ourServices}</h3><div class="sp">${sv}</div></div><div><h3>${t.moreGuides}</h3><div class="sp">${gd}<a href="${urlOf(guidesIndex[lang].slug)}">${t.guides}</a></div></div></div></div></section>`;
+}
+function pageAbout(lang) {
+  const c = about[lang], t = T[lang], url = urlOf(c.slug);
+  const alt = { en: urlOf(about.en.slug), es: urlOf(about.es.slug) };
+  const crumbs = [[t.home, t.crumbHome], [c.h1.replace("About ", "").replace("Sobre ", ""), url]];
+  const main = [heroHtml(lang, [[t.home, t.crumbHome], [TX[lang].about, url]], c.eb, c.h1, c.lead), secHtml(c.sec, lang), relatedHtml(lang, "none"), contactHtml(lang)].join("\n");
+  emit(lang, c, alt, main, genericSchema({ lang, url, type: "AboutPage", name: c.h1, desc: c.desc, crumbs: [[t.home, t.crumbHome], [TX[lang].about, url]] }));
+}
+function pageProjects(lang) {
+  const c = projects[lang], t = T[lang], url = urlOf(c.slug);
+  const alt = { en: urlOf(projects.en.slug), es: urlOf(projects.es.slug) };
+  const imgs = projects.photos.map(([n, en, es]) => `<figure><img src="/assets/imagenes/proyecto-${n}.webp" alt="${esc(lang === "es" ? es : en)}" width="1600" height="1200" loading="lazy" decoding="async"></figure>`).join("");
+  const main = [heroHtml(lang, [[t.home, t.crumbHome], [TX[lang].projects, url]], c.eb, c.h1, c.lead), `<section class="s"><div class="w"><div class="pg-gal">${imgs}</div></div></section>`, relatedHtml(lang, "none"), contactHtml(lang)].join("\n");
+  const schema = genericSchema({ lang, url, type: "CollectionPage", name: c.h1, desc: c.desc, crumbs: [[t.home, t.crumbHome], [TX[lang].projects, url]] });
+  schema["@graph"][0].image = projects.photos.slice(0, 8).map(([n]) => origin + "/assets/imagenes/proyecto-" + n + ".webp");
+  emit(lang, c, alt, main, schema);
+}
+function pageGuidesIndex(lang) {
+  const c = guidesIndex[lang], t = T[lang], url = urlOf(c.slug);
+  const alt = { en: urlOf(guidesIndex.en.slug), es: urlOf(guidesIndex.es.slug) };
+  const cards = guides.map((g) => `<a class="cd" href="${urlOf(g[lang].slug)}" style="text-decoration:none"><h3>${esc(g[lang].nav)}</h3><p>${esc(g[lang].lead)}</p><p class="eb" style="margin-top:12px">${TX[lang].readMore} →</p></a>`).join("");
+  const main = [heroHtml(lang, [[t.home, t.crumbHome], [TX[lang].guides, url]], c.eb, c.h1, c.lead), `<section class="s soft"><div class="w"><div class="g3">${cards}</div></div></section>`, relatedHtml(lang, "none"), contactHtml(lang)].join("\n");
+  emit(lang, c, alt, main, genericSchema({ lang, url, type: "CollectionPage", name: c.h1, desc: c.desc, crumbs: [[t.home, t.crumbHome], [TX[lang].guides, url]] }));
+}
+function pageGuide(g, lang) {
+  const c = g[lang], t = T[lang], url = urlOf(c.slug);
+  const alt = { en: urlOf(g.en.slug), es: urlOf(g.es.slug) };
+  const gi = guidesIndex[lang];
+  const crumbsArr = [[t.home, t.crumbHome], [TX[lang].guides, urlOf(gi.slug)], [c.nav, url]];
+  const main = [heroHtml(lang, crumbsArr, TX[lang].guides, c.h1, c.lead), secHtml(c.sec, lang), faqHtml(TX[lang].faq, c.faq, lang), relMini(lang, c.rel, g.id), contactHtml(lang)].join("\n");
+  emit(lang, c, alt, main, genericSchema({ lang, url, type: "Article", name: c.h1, desc: c.desc, crumbs: crumbsArr, faq: c.faq,
+    extra: { datePublished: DATE, dateModified: DATE, author: { "@id": origin + "/#business" }, mainEntityOfPage: origin + url } }));
+}
+
 for (const lang of ["en", "es"]) {
+  pageAbout(lang); pageProjects(lang); pageGuidesIndex(lang); guides.forEach((g) => pageGuide(g, lang));
   services.forEach((s) => pageService(s, lang));
   areas.forEach((a) => pageArea(a, lang));
 }

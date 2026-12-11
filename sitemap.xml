@@ -59,6 +59,54 @@
     <priority>0.3</priority>
   </url>
   <url>
+    <loc>https://fbgwoodflooringcorp.com/about/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fbgwoodflooringcorp.com/about/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fbgwoodflooringcorp.com/es/nosotros/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fbgwoodflooringcorp.com/about/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fbgwoodflooringcorp.com/projects/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fbgwoodflooringcorp.com/projects/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fbgwoodflooringcorp.com/es/proyectos/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fbgwoodflooringcorp.com/projects/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fbgwoodflooringcorp.com/guides/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fbgwoodflooringcorp.com/guides/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fbgwoodflooringcorp.com/es/guias/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fbgwoodflooringcorp.com/guides/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fbgwoodflooringcorp.com/guides/solid-vs-engineered-hardwood/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fbgwoodflooringcorp.com/guides/solid-vs-engineered-hardwood/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fbgwoodflooringcorp.com/es/guias/madera-solida-vs-ingenieria/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fbgwoodflooringcorp.com/guides/solid-vs-engineered-hardwood/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fbgwoodflooringcorp.com/guides/refinish-or-replace-hardwood-floors/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fbgwoodflooringcorp.com/guides/refinish-or-replace-hardwood-floors/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fbgwoodflooringcorp.com/es/guias/restaurar-o-reemplazar-piso-de-madera/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fbgwoodflooringcorp.com/guides/refinish-or-replace-hardwood-floors/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fbgwoodflooringcorp.com/guides/what-to-expect-floor-sanding/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fbgwoodflooringcorp.com/guides/what-to-expect-floor-sanding/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fbgwoodflooringcorp.com/es/guias/que-esperar-del-lijado-de-pisos/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fbgwoodflooringcorp.com/guides/what-to-expect-floor-sanding/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://fbgwoodflooringcorp.com/services/hardwood-floor-installation/</loc>
     <lastmod>2026-12-11</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://fbgwoodflooringcorp.com/services/hardwood-floor-installation/"/>
@@ -112,6 +160,54 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://fbgwoodflooringcorp.com/areas/manhattan/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://fbgwoodflooringcorp.com/es/zonas/manhattan/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://fbgwoodflooringcorp.com/areas/manhattan/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fbgwoodflooringcorp.com/es/nosotros/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fbgwoodflooringcorp.com/about/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fbgwoodflooringcorp.com/es/nosotros/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fbgwoodflooringcorp.com/about/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fbgwoodflooringcorp.com/es/proyectos/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fbgwoodflooringcorp.com/projects/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fbgwoodflooringcorp.com/es/proyectos/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fbgwoodflooringcorp.com/projects/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fbgwoodflooringcorp.com/es/guias/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fbgwoodflooringcorp.com/guides/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fbgwoodflooringcorp.com/es/guias/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fbgwoodflooringcorp.com/guides/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fbgwoodflooringcorp.com/es/guias/madera-solida-vs-ingenieria/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fbgwoodflooringcorp.com/guides/solid-vs-engineered-hardwood/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fbgwoodflooringcorp.com/es/guias/madera-solida-vs-ingenieria/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fbgwoodflooringcorp.com/guides/solid-vs-engineered-hardwood/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fbgwoodflooringcorp.com/es/guias/restaurar-o-reemplazar-piso-de-madera/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fbgwoodflooringcorp.com/guides/refinish-or-replace-hardwood-floors/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fbgwoodflooringcorp.com/es/guias/restaurar-o-reemplazar-piso-de-madera/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fbgwoodflooringcorp.com/guides/refinish-or-replace-hardwood-floors/"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fbgwoodflooringcorp.com/es/guias/que-esperar-del-lijado-de-pisos/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fbgwoodflooringcorp.com/guides/what-to-expect-floor-sanding/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fbgwoodflooringcorp.com/es/guias/que-esperar-del-lijado-de-pisos/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fbgwoodflooringcorp.com/guides/what-to-expect-floor-sanding/"/>
     <priority>0.8</priority>
   </url>
   <url>

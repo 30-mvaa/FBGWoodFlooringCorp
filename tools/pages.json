@@ -1,5 +1,59 @@
 [
   {
+    "f": "about/index.html",
+    "url": "/about/",
+    "lang": "en",
+    "alt": {
+      "en": "/about/",
+      "es": "/es/nosotros/"
+    }
+  },
+  {
+    "f": "projects/index.html",
+    "url": "/projects/",
+    "lang": "en",
+    "alt": {
+      "en": "/projects/",
+      "es": "/es/proyectos/"
+    }
+  },
+  {
+    "f": "guides/index.html",
+    "url": "/guides/",
+    "lang": "en",
+    "alt": {
+      "en": "/guides/",
+      "es": "/es/guias/"
+    }
+  },
+  {
+    "f": "guides/solid-vs-engineered-hardwood/index.html",
+    "url": "/guides/solid-vs-engineered-hardwood/",
+    "lang": "en",
+    "alt": {
+      "en": "/guides/solid-vs-engineered-hardwood/",
+      "es": "/es/guias/madera-solida-vs-ingenieria/"
+    }
+  },
+  {
+    "f": "guides/refinish-or-replace-hardwood-floors/index.html",
+    "url": "/guides/refinish-or-replace-hardwood-floors/",
+    "lang": "en",
+    "alt": {
+      "en": "/guides/refinish-or-replace-hardwood-floors/",
+      "es": "/es/guias/restaurar-o-reemplazar-piso-de-madera/"
+    }
+  },
+  {
+    "f": "guides/what-to-expect-floor-sanding/index.html",
+    "url": "/guides/what-to-expect-floor-sanding/",
+    "lang": "en",
+    "alt": {
+      "en": "/guides/what-to-expect-floor-sanding/",
+      "es": "/es/guias/que-esperar-del-lijado-de-pisos/"
+    }
+  },
+  {
     "f": "services/hardwood-floor-installation/index.html",
     "url": "/services/hardwood-floor-installation/",
     "lang": "en",
@@ -60,6 +114,60 @@
     "alt": {
       "en": "/areas/manhattan/",
       "es": "/es/zonas/manhattan/"
+    }
+  },
+  {
+    "f": "es/nosotros/index.html",
+    "url": "/es/nosotros/",
+    "lang": "es",
+    "alt": {
+      "en": "/about/",
+      "es": "/es/nosotros/"
+    }
+  },
+  {
+    "f": "es/proyectos/index.html",
+    "url": "/es/proyectos/",
+    "lang": "es",
+    "alt": {
+      "en": "/projects/",
+      "es": "/es/proyectos/"
+    }
+  },
+  {
+    "f": "es/guias/index.html",
+    "url": "/es/guias/",
+    "lang": "es",
+    "alt": {
+      "en": "/guides/",
+      "es": "/es/guias/"
+    }
+  },
+  {
+    "f": "es/guias/madera-solida-vs-ingenieria/index.html",
+    "url": "/es/guias/madera-solida-vs-ingenieria/",
+    "lang": "es",
+    "alt": {
+      "en": "/guides/solid-vs-engineered-hardwood/",
+      "es": "/es/guias/madera-solida-vs-ingenieria/"
+    }
+  },
+  {
+    "f": "es/guias/restaurar-o-reemplazar-piso-de-madera/index.html",
+    "url": "/es/guias/restaurar-o-reemplazar-piso-de-madera/",
+    "lang": "es",
+    "alt": {
+      "en": "/guides/refinish-or-replace-hardwood-floors/",
+      "es": "/es/guias/restaurar-o-reemplazar-piso-de-madera/"
+    }
+  },
+  {
+    "f": "es/guias/que-esperar-del-lijado-de-pisos/index.html",
+    "url": "/es/guias/que-esperar-del-lijado-de-pisos/",
+    "lang": "es",
+    "alt": {
+      "en": "/guides/what-to-expect-floor-sanding/",
+      "es": "/es/guias/que-esperar-del-lijado-de-pisos/"
     }
   },
   {

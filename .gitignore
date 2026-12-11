@@ -31,3 +31,4 @@ dist/
 package-lock.json
 *.zip
 *.mp4.tmp
+ads-assets/

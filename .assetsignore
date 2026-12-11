@@ -38,3 +38,4 @@ _routes.json
 *.backup
 *.backup*
 tools
+ads-assets
