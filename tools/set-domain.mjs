@@ -74,11 +74,19 @@ for (const pg of pages) {
   fs.writeFileSync(P(pg.f), s);
 }
 
+// páginas por servicio y zona: se regeneran con el dominio nuevo y entran al sitemap
+import { execFileSync } from "node:child_process";
+let subPages = [];
+if (fs.existsSync(P("tools/build-pages.mjs"))) {
+  execFileSync(process.execPath, [P("tools/build-pages.mjs"), origin], { stdio: "inherit" });
+  subPages = JSON.parse(fs.readFileSync(P("tools/pages.json"), "utf8"));
+}
+
 // sitemap.xml
 const today = new Date().toISOString().slice(0, 10);
 const alt = (a) => a ? ["en", "es"].map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${origin}${a[l]}"/>`).join("\n") + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${origin}${a.en}"/>\n` : "";
 const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n` +
-  pages.map((p) => `  <url>\n    <loc>${origin}${p.url}</loc>\n    <lastmod>${today}</lastmod>\n${alt(p.alt)}    <priority>${p.url === "/" ? "1.0" : p.url === "/es/" ? "0.9" : "0.3"}</priority>\n  </url>`).join("\n") + `\n</urlset>\n`;
+  [...pages, ...subPages].map((p) => `  <url>\n    <loc>${origin}${p.url}</loc>\n    <lastmod>${today}</lastmod>\n${alt(p.alt)}    <priority>${p.url === "/" ? "1.0" : p.url === "/es/" ? "0.9" : /^\/(es\/)?(services|areas|servicios|zonas)\//.test(p.url) ? "0.8" : "0.3"}</priority>\n  </url>`).join("\n") + `\n</urlset>\n`;
 fs.writeFileSync(P("sitemap.xml"), xml);
 
 // robots.txt
@@ -92,4 +100,4 @@ if (fs.existsSync(P("llms.txt"))) {
   l = l.replace(/\]\((https?:\/\/[^/)]+)?\//g, `](${origin}/`);
   fs.writeFileSync(P("llms.txt"), l);
 }
-console.log(`Listo. Dominio fijado: ${origin}\n  páginas: ${pages.length} · sitemap.xml · robots.txt · llms.txt\nSiguiente: git add -A && git commit -m "SEO: dominio" && git push\nLuego, en Google Search Console, envía ${origin}/sitemap.xml`);
+console.log(`Listo. Dominio fijado: ${origin}\n  páginas: ${pages.length + subPages.length} · sitemap.xml · robots.txt · llms.txt\nSiguiente: git add -A && git commit -m "SEO: dominio" && git push\nLuego, en Google Search Console, envía ${origin}/sitemap.xml`);

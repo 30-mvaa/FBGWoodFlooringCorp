@@ -1,0 +1,128 @@
+[
+  {
+    "f": "services/hardwood-floor-installation/index.html",
+    "url": "/services/hardwood-floor-installation/",
+    "lang": "en",
+    "alt": {
+      "en": "/services/hardwood-floor-installation/",
+      "es": "/es/servicios/instalacion-de-pisos-de-madera/"
+    }
+  },
+  {
+    "f": "services/floor-sanding-refinishing/index.html",
+    "url": "/services/floor-sanding-refinishing/",
+    "lang": "en",
+    "alt": {
+      "en": "/services/floor-sanding-refinishing/",
+      "es": "/es/servicios/lijado-y-acabado-de-pisos/"
+    }
+  },
+  {
+    "f": "services/vinyl-flooring-installation/index.html",
+    "url": "/services/vinyl-flooring-installation/",
+    "lang": "en",
+    "alt": {
+      "en": "/services/vinyl-flooring-installation/",
+      "es": "/es/servicios/instalacion-de-vinilo/"
+    }
+  },
+  {
+    "f": "services/wood-floor-repair/index.html",
+    "url": "/services/wood-floor-repair/",
+    "lang": "en",
+    "alt": {
+      "en": "/services/wood-floor-repair/",
+      "es": "/es/servicios/reparacion-de-pisos-de-madera/"
+    }
+  },
+  {
+    "f": "areas/bronx/index.html",
+    "url": "/areas/bronx/",
+    "lang": "en",
+    "alt": {
+      "en": "/areas/bronx/",
+      "es": "/es/zonas/bronx/"
+    }
+  },
+  {
+    "f": "areas/queens/index.html",
+    "url": "/areas/queens/",
+    "lang": "en",
+    "alt": {
+      "en": "/areas/queens/",
+      "es": "/es/zonas/queens/"
+    }
+  },
+  {
+    "f": "areas/manhattan/index.html",
+    "url": "/areas/manhattan/",
+    "lang": "en",
+    "alt": {
+      "en": "/areas/manhattan/",
+      "es": "/es/zonas/manhattan/"
+    }
+  },
+  {
+    "f": "es/servicios/instalacion-de-pisos-de-madera/index.html",
+    "url": "/es/servicios/instalacion-de-pisos-de-madera/",
+    "lang": "es",
+    "alt": {
+      "en": "/services/hardwood-floor-installation/",
+      "es": "/es/servicios/instalacion-de-pisos-de-madera/"
+    }
+  },
+  {
+    "f": "es/servicios/lijado-y-acabado-de-pisos/index.html",
+    "url": "/es/servicios/lijado-y-acabado-de-pisos/",
+    "lang": "es",
+    "alt": {
+      "en": "/services/floor-sanding-refinishing/",
+      "es": "/es/servicios/lijado-y-acabado-de-pisos/"
+    }
+  },
+  {
+    "f": "es/servicios/instalacion-de-vinilo/index.html",
+    "url": "/es/servicios/instalacion-de-vinilo/",
+    "lang": "es",
+    "alt": {
+      "en": "/services/vinyl-flooring-installation/",
+      "es": "/es/servicios/instalacion-de-vinilo/"
+    }
+  },
+  {
+    "f": "es/servicios/reparacion-de-pisos-de-madera/index.html",
+    "url": "/es/servicios/reparacion-de-pisos-de-madera/",
+    "lang": "es",
+    "alt": {
+      "en": "/services/wood-floor-repair/",
+      "es": "/es/servicios/reparacion-de-pisos-de-madera/"
+    }
+  },
+  {
+    "f": "es/zonas/bronx/index.html",
+    "url": "/es/zonas/bronx/",
+    "lang": "es",
+    "alt": {
+      "en": "/areas/bronx/",
+      "es": "/es/zonas/bronx/"
+    }
+  },
+  {
+    "f": "es/zonas/queens/index.html",
+    "url": "/es/zonas/queens/",
+    "lang": "es",
+    "alt": {
+      "en": "/areas/queens/",
+      "es": "/es/zonas/queens/"
+    }
+  },
+  {
+    "f": "es/zonas/manhattan/index.html",
+    "url": "/es/zonas/manhattan/",
+    "lang": "es",
+    "alt": {
+      "en": "/areas/manhattan/",
+      "es": "/es/zonas/manhattan/"
+    }
+  }
+]
