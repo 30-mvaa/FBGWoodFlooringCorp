@@ -12,7 +12,7 @@
   X-Robots-Tag: noindex, nofollow, noarchive
 
 /assets/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=2592000
 
 /functions/*
   Cache-Control: no-store
