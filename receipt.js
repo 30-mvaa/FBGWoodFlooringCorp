@@ -271,10 +271,11 @@
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
     doc.setTextColor(205, 220, 244);
+    doc.text("2542 Bouck Ave, Bronx, New York 10469", logo ? 58 : left, 26);
     doc.text(
       spanish ? "COMPROBANTE DE SERVICIO" : "SERVICE RECEIPT",
       logo ? 58 : left,
-      28
+      34
     );
 
     doc.setFillColor(gold[0], gold[1], gold[2]);

@@ -343,8 +343,10 @@
     doc.text("FBG WOOD FLOORING CORP.", 14, 19);
 
     doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.text("2542 Bouck Ave, Bronx, New York 10469", 14, 25.5);
     doc.setFontSize(10);
-    doc.text(labels.header, 14, 29);
+    doc.text(labels.header, 14, 32);
 
     doc.setDrawColor(gold[0], gold[1], gold[2]);
     doc.setLineWidth(1);
