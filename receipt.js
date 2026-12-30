@@ -383,6 +383,12 @@
     );
 
     doc.setFontSize(8);
+    doc.text(
+      "fbgwflooring@gmail.com  |  WhatsApp +1 (917) 861-1492",
+      105,
+      280,
+      { align: "center" }
+    );
     doc.text("FBG Wood Flooring Corp.", 105, 286, { align: "center" });
 
     var safeDate = date.value || localDate();
