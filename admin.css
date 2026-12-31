@@ -405,3 +405,6 @@ input:disabled,select:disabled,textarea:disabled{opacity:.6;cursor:not-allowed}
 .kpi-grid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 .acc-table.est .acc-row{grid-template-columns:minmax(0,2.2fr) minmax(90px,.9fr) minmax(90px,.9fr) minmax(100px,.9fr) minmax(100px,.9fr) minmax(0,.8fr)}
 @media(max-width:900px){.acc-table.est .acc-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.budget-item-row.has-unit{grid-template-columns:minmax(120px,1.1fr) minmax(130px,2fr) 84px minmax(90px,1fr) minmax(110px,1fr) 92px 40px}
+.budget-item-unit{padding-left:10px;padding-right:26px;font-size:13px}
+@media(max-width:900px){.budget-item-row.has-unit{grid-template-columns:repeat(2,minmax(0,1fr))}}

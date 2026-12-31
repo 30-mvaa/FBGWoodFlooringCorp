@@ -48,6 +48,19 @@ assert.equal(r.estimate.subtotalAdditional, 30);
 assert.equal(r.estimate.total, 630);
 assert.equal(r.estimate.status, "pending");
 ok("total = servicio + materiales + adicionales − descuento (500+120+30−20 = 630)");
+{
+  const its = JSON.parse(r.estimate.items);
+  assert.deepEqual(its.map((i) => i.unit), ["ft2", "unit", "unit"]);
+  const core2 = createCore(mockSheets(), { now: () => clock.t });
+  const r2 = await core2.run("saveEstimate", { ...est, id: "E-testunit", number: "P-UNIT", items: [
+    { category: "material", name: "Piso", unit: "ft2", quantity: 400, price: 3.5 },
+    { category: "service", name: "Instalación", unit: "unit", quantity: 400, price: 1.25 },
+    { category: "additional", name: "Traslado", unit: "ft2", quantity: 1, price: 30 },
+  ] });
+  assert.deepEqual(JSON.parse(r2.estimate.items).map((i) => i.unit), ["ft2", "ft2", "unit"]);
+  assert.equal(r2.estimate.subtotalMaterial, 1400);
+  ok("unidad por concepto: material en ft² o unidad; servicio siempre ft²; adicional siempre unidad");
+}
 
 await rejects(() => run("saveEstimate", { ...est, id: "E-test0002" }), /mismo número|Ya existe/);
 ok("rechaza número de presupuesto duplicado");

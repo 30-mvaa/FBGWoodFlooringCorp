@@ -145,7 +145,9 @@ function parseItems(items) {
     const name = str(it.name, 180, `concepto ${i + 1}`, true);
     const quantity = money(it.quantity, `cantidad ${i + 1}`, { allowZero: false });
     const price = money(it.price, `precio ${i + 1}`);
-    return { category, name, quantity, price, total: dollars(Math.round(quantity * 100) * cents(price) / 100) };
+    // unidad de medida: ft² (pies cuadrados) o unidad. Servicio: siempre ft². Material: ft² o unidad. Adicional: siempre unidad.
+    const unit = category === "service" || (category === "material" && it.unit === "ft2") ? "ft2" : "unit";
+    return { category, name, unit, quantity, price, total: dollars(Math.round(quantity * 100) * cents(price) / 100) };
   });
   return clean;
 }

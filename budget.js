@@ -118,18 +118,30 @@
     itemsContainer.querySelectorAll(".budget-item-row").forEach(refreshRowLabels);
   }
 
+  function effectiveUnit(category, unitValue) {
+    return category === "service" ? "ft2" : category === "material" ? (unitValue === "ft2" ? "ft2" : "unit") : "unit";
+  }
+
   function refreshRowLabels(row) {
     var cat = row.querySelector(".budget-item-cat");
     var c = CAT[cat.value] || CAT.service;
+    var unitSel = row.querySelector(".budget-item-unit");
+    var isMat = cat.value === "material";
+    unitSel.style.display = isMat ? "" : "none";
+    row.classList.toggle("has-unit", isMat);
+    unitSel.options[0].textContent = "ft²";
+    unitSel.options[1].textContent = english ? "Unit" : "Unidad";
+    unitSel.setAttribute("aria-label", t("Medida del material", "Material measure"));
+    var inFt = effectiveUnit(cat.value, unitSel.value) === "ft2";
     Array.prototype.forEach.call(cat.options, function (o) { o.textContent = english ? CAT[o.value].en : CAT[o.value].es; });
     var name = row.querySelector(".budget-item-name");
     var qty = row.querySelector(".budget-item-qty");
     var price = row.querySelector(".budget-item-price");
     var ph = t("Descripción", "Description");
     name.placeholder = ph; name.setAttribute("aria-label", ph);
-    var q = english ? c.qty[1] : c.qty[0];
+    var q = inFt ? t("Área (ft²)", "Area (sq ft)") : t("Cantidad", "Quantity");
     qty.placeholder = q; qty.setAttribute("aria-label", q);
-    var p = english ? c.price[1] : c.price[0];
+    var p = inFt ? t("Precio por ft² (USD)", "Price per sq ft (USD)") : t("Precio unitario (USD)", "Unit price (USD)");
     price.placeholder = p; price.setAttribute("aria-label", p);
     cat.setAttribute("aria-label", t("Tipo de concepto", "Item type"));
     row.querySelector(".budget-remove-item").setAttribute("aria-label", t("Eliminar concepto", "Remove item"));
@@ -191,6 +203,11 @@
     name.type = "text"; name.className = "budget-item-name"; name.maxLength = 180; name.required = true;
     name.value = values.name || "";
 
+    var unit = document.createElement("select");
+    unit.className = "budget-item-unit";
+    ["ft2", "unit"].forEach(function (k) { var o = document.createElement("option"); o.value = k; unit.appendChild(o); });
+    unit.value = values.unit === "ft2" || values.unit === "unit" ? values.unit : ((values.category || "service") === "service" ? "ft2" : "unit");
+
     var quantity = document.createElement("input");
     quantity.type = "number"; quantity.className = "budget-item-qty";
     quantity.min = "0.01"; quantity.step = "0.01"; quantity.required = true; quantity.inputMode = "decimal";
@@ -208,7 +225,14 @@
     var remove = document.createElement("button");
     remove.type = "button"; remove.className = "budget-remove-item"; remove.textContent = "×";
 
-    [cat, name, quantity, price].forEach(function (input) {
+    cat.addEventListener("change", function () {
+      // material: por defecto en ft² (se puede cambiar a unidad); costo adicional: unidad
+      if (cat.value === "material") unit.value = "ft2";
+      else if (cat.value === "additional") unit.value = "unit";
+      else unit.value = "ft2";
+    });
+
+    [cat, name, unit, quantity, price].forEach(function (input) {
       input.addEventListener("input", function () { refreshRowLabels(row); calculate(); invalidate(); });
       input.addEventListener("change", function () { refreshRowLabels(row); calculate(); invalidate(); });
     });
@@ -217,13 +241,13 @@
       if (itemsContainer.children.length > 1) {
         row.remove();
       } else {
-        name.value = ""; quantity.value = "1"; price.value = ""; cat.value = "service";
+        name.value = ""; quantity.value = "1"; price.value = ""; cat.value = "service"; unit.value = "ft2";
         refreshRowLabels(row);
       }
       calculate(); invalidate();
     });
 
-    row.append(cat, name, quantity, price, lineTotal, remove);
+    row.append(cat, name, unit, quantity, price, lineTotal, remove);
     itemsContainer.appendChild(row);
     refreshRowLabels(row);
     calculate();
@@ -238,6 +262,7 @@
       return {
         category: row.querySelector(".budget-item-cat").value,
         name: row.querySelector(".budget-item-name").value.trim(),
+        unit: effectiveUnit(row.querySelector(".budget-item-cat").value, row.querySelector(".budget-item-unit").value),
         quantity: quantity,
         price: price,
         total: r2(quantity * price)
@@ -415,7 +440,7 @@
       lang: languageSelect.value,
       description: field("budgetDescription"),
       items: data.items.map(function (i) {
-        return { category: i.category, name: i.name, quantity: i.quantity, price: i.price };
+        return { category: i.category, name: i.name, unit: i.unit, quantity: i.quantity, price: i.price };
       }),
       discount: data.discount,
       notes: field("budgetNotes")
@@ -564,8 +589,9 @@
         if (y + height > 265) { doc.addPage(); y = 20; tableHeader(); }
         doc.setFontSize(10);
         doc.text(lines, 17, y);
-        doc.text(Number(item.quantity).toFixed(2), 108, y);
-        doc.text(fmt(item.price), 140, y);
+        var ft = item.unit === "ft2" || (!item.unit && item.category === "service");
+        doc.text(Number(item.quantity).toFixed(2) + (ft ? " ft\u00B2" : ""), 108, y);
+        doc.text(fmt(item.price) + (ft ? "/ft\u00B2" : ""), 140, y);
         doc.text(fmt(item.total), 194, y, { align: "right" });
         y += height + 3;
       });
