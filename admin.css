@@ -395,3 +395,6 @@ input:disabled,select:disabled,textarea:disabled{opacity:.6;cursor:not-allowed}
   .hist-debt .hist-due,.hist-debt button{width:100%}
   .acc-row .c-act button{flex:1 1 auto}
 }
+.pay-more{margin:12px 0;color:var(--mut)}.pay-more summary{cursor:pointer;font-weight:600;margin-bottom:10px}
+.debt-result{font-weight:700;font-size:15px}.debt-result.open{color:#f4b81c}.debt-result.closed{color:#41d68a}
+#fpAmount{font-size:20px}

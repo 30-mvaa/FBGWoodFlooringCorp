@@ -301,7 +301,6 @@
         '<span data-l="' + esc(T("Estado", "Status")) + '">' + badge(d) + "</span>" +
         '<span class="c-act">' +
         (d.balance > 0 ? '<button type="button" class="primary" data-act="pay-debt" data-id="' + esc(d.id) + '">' + esc(T("Abonar", "Add payment")) + "</button>" : "") +
-        '<button type="button" class="secondary-action" data-act="edit-debt" data-id="' + esc(d.id) + '">' + esc(T("Editar", "Edit")) + "</button>" +
         (d.refType === "estimate" ? '<button type="button" class="secondary-action" data-act="open-est" data-id="' + esc(d.refId) + '">' + esc(T("Presupuesto", "Estimate")) + "</button>" : "") +
         "</span>" + debtHistHtml(d) + "</div>";
     });
@@ -423,6 +422,28 @@
     var today = S.state.today || S.util.localDate();
     var open = S.state.debts.filter(function (d) { return d.balance > 0; }).sort(function (a, b) { return a.client.localeCompare(b.client); });
     var d0 = debtId ? S.debtById(debtId) : null;
+    if (d0) {
+      formEl.innerHTML = '<form id="payForm" class="acc-form-inner"><h3>' + esc(T("Abonar a la deuda", "Add a payment")) + "</h3>" +
+        '<p class="hist-note"><strong>' + esc(d0.client) + "</strong> · " + esc(d0.concept) + "</p>" +
+        '<p class="hist-note" id="fpInfo">' + debtInfoHtml(d0) + "</p>" +
+        '<input type="hidden" id="fpDebt" value="' + esc(d0.id) + '"><input type="hidden" id="fpClient" value="' + esc(d0.client) + '"><input type="hidden" id="fpService" value="' + esc(d0.concept.slice(0, 160)) + '">' +
+        '<div class="receipt-fields-grid">' +
+        field("fpAmount", T("Valor a abonar (USD)", "Amount to pay (USD)"), '<input id="fpAmount" type="number" min="0.01" max="' + d0.balance + '" step="0.01" inputmode="decimal" required autofocus placeholder="0.00">' +
+          '<button type="button" class="secondary-action" id="fpFull" data-act="pay-full">' + esc(T("Pagar saldo completo", "Pay full balance")) + "</button>", true) +
+        "</div>" +
+        '<details class="pay-more"><summary>' + esc(T("Más opciones (fecha, método, notas)", "More options (date, method, notes)")) + "</summary>" +
+        '<div class="receipt-fields-grid">' +
+        field("fpDate", T("Fecha de pago", "Payment date"), '<input id="fpDate" type="date" required value="' + esc(today) + '">') +
+        field("fpMethod", T("Método de pago", "Payment method"), '<select id="fpMethod">' + Object.keys(METHOD).map(function (k) { return '<option value="' + k + '">' + esc(lbl(METHOD, k)) + "</option>"; }).join("") + "</select>") +
+        field("fpNotes", T("Observaciones", "Notes"), '<textarea id="fpNotes" rows="2" maxlength="1000"></textarea>', true) +
+        "</div></details>" +
+        '<div class="receipt-actions"><button type="submit" class="primary" id="fpSubmit">' + esc(T("Abonar", "Add payment")) + '</button><button type="button" class="secondary-action" data-act="cancel-form">' + esc(T("Cancelar", "Cancel")) + "</button></div>" +
+        '<p class="receipt-status" id="accFormStatus" role="status"></p></form>';
+      formEl.classList.remove("hidden");
+      formEl.scrollIntoView({ block: "nearest" });
+      var fa = $("fpAmount"); if (fa) fa.focus({ preventScroll: true });
+      return;
+    }
     formEl.innerHTML = '<form id="payForm" class="acc-form-inner"><h3>' + esc(T("Registrar pago", "Record payment")) + "</h3>" +
       '<div class="receipt-fields-grid">' +
       field("fpDebt", T("Deuda relacionada", "Related debt"),
@@ -520,7 +541,9 @@
         form.done = res.payment;
         formEl.innerHTML = '<div class="acc-done"><h3>' + esc(T("Pago registrado", "Payment recorded")) + "</h3><p>" +
           esc(fmt(res.payment.amount) + " · " + res.payment.client + " · " + res.payment.receiptNo) + "</p>" +
-          (res.debt ? "<p>" + esc(T("Saldo pendiente: ", "Outstanding balance: ") + fmt(res.debt.balance)) + "</p>" : "") +
+          (res.debt ? '<p class="debt-result ' + (res.debt.balance > 0 ? "open" : "closed") + '">' + (res.debt.balance > 0
+            ? esc(T("Sigue pendiente. Falta ", "Still open. Remaining ") + fmt(res.debt.balance) + " " + T("de ", "of ") + fmt(res.debt.total))
+            : esc(T("✓ Deuda completada. Saldo $0.00", "✓ Debt paid in full. Balance $0.00"))) + "</p>" : "") +
           '<div class="receipt-actions"><button type="button" class="primary" data-act="receipt" data-id="' + esc(res.payment.id) + '">' +
           esc(T("Generar comprobante", "Generate receipt")) + "</button>" +
           (res.debt && res.debt.balance > 0 ? '<button type="button" class="primary" data-act="pay-debt" data-id="' + esc(res.debt.id) + '">' + esc(T("Registrar otro abono", "Record another payment")) + "</button>" : "") +
