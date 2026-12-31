@@ -33,6 +33,10 @@
     paid: ["Pagada", "Paid"],
     overdue: ["Vencida", "Overdue"]
   };
+  var EST_STATUS = {
+    pending: ["Pendiente", "Pending"], sent: ["Enviado", "Sent"], approved: ["Aprobado", "Approved"],
+    rejected: ["Rechazado", "Rejected"], expired: ["Vencido", "Expired"]
+  };
   var METHOD = {
     cash: ["Efectivo", "Cash"], zelle: ["Zelle", "Zelle"], check: ["Cheque", "Check"],
     card: ["Tarjeta", "Card"], transfer: ["Transferencia", "Bank transfer"], other: ["Otro", "Other"]
@@ -166,8 +170,9 @@
   // ---------- pestañas ----------
   var TABS = [
     ["summary", "Resumen", "Summary"],
+    ["payments", "Comprobantes", "Receipts"],
+    ["estimates", "Presupuestos", "Estimates"],
     ["debts", "Deudas", "Debts"],
-    ["payments", "Pagos", "Payments"],
     ["clients", "Clientes", "Clients"]
   ];
 
@@ -177,7 +182,7 @@
         '" data-tab="' + t[0] + '">' + esc(T(t[1], t[2])) + "</button>";
     }).join("");
     $("accTitle").textContent = T("Contabilidad", "Accounting");
-    $("accIntro").textContent = T("Deudas, pagos, saldos y comprobantes en un solo lugar.", "Debts, payments, balances and receipts in one place.");
+    $("accIntro").textContent = T("Comprobantes (lo cobrado), presupuestos (lo enviado) y deudas (lo que falta por pagar): cada uno por separado.", "Receipts (money collected), estimates (sent to customers) and debts (still unpaid): each one separate.");
     closeBtn.textContent = T("Volver", "Back");
   }
 
@@ -190,50 +195,54 @@
   });
 
   // ---------- vistas ----------
-  function viewSummary() {
-    var m = metrics();
-    var kpi = [
-      [T("Total de deudas", "Total debts"), fmt(m.totalDebts), "", ""],
-      [T("Total recaudado", "Total collected"), fmt(m.collected), "ok", T("incluye pagos sueltos", "includes stand-alone payments")],
-      [T("Pendiente de cobro", "Outstanding"), fmt(m.pending), "bad", ""],
-      [T("Pagos del día", "Today's payments"), fmt(sum(m.todayPayments, function (p) { return p.amount; })), "", m.todayPayments.length + " " + T("pago(s)", "payment(s)")],
-      [T("Pagos del mes", "This month's payments"), fmt(sum(m.monthPayments, function (p) { return p.amount; })), "", m.monthPayments.length + " " + T("pago(s)", "payment(s)")],
-      [T("Deudas pendientes", "Open debts"), String(m.pendingCount), "warn", ""],
-      [T("Deudas pagadas", "Paid debts"), String(m.paidCount), "ok", ""],
-      [T("Deudas vencidas", "Overdue debts"), String(m.overdueCount), "bad", ""]
-    ];
+  function sectionHead(title, note) {
+    return '<h3 class="acc-sub sec">' + esc(title) + "</h3>" + (note ? '<p class="acc-hint sec-note">' + esc(note) + "</p>" : "");
+  }
 
-    var months = lastMonths(m.today, 6);
-    var income = months.map(function (k) {
-      return { label: monthLabel(k), value: sum(S.state.payments.filter(function (p) { return p.date.slice(0, 7) === k; }), function (p) { return p.amount; }) };
-    });
-
-    var issued = [], collected = [], pending = [];
-    months.forEach(function (k) {
-      var end = k + "-31";
-      var i = sum(S.state.debts.filter(function (d) { return d.createdDate <= end; }), function (d) { return d.total; });
-      var c = sum(S.state.payments.filter(function (p) { return p.debtId && p.date <= end; }), function (p) { return p.amount; });
-      issued.push(i); collected.push(c); pending.push(round2(Math.max(0, i - c)));
-    });
-
-    var html = '<div class="kpi-grid">' + kpi.map(function (k) {
+  function kpiGrid(items) {
+    return '<div class="kpi-grid">' + items.map(function (k) {
       return '<div class="kpi ' + k[2] + '"><span>' + esc(k[0]) + "</span><strong>" + esc(k[1]) + "</strong>" + (k[3] ? "<small>" + esc(k[3]) + "</small>" : "") + "</div>";
     }).join("") + "</div>";
+  }
 
-    html += '<div class="chart-grid">' +
-      '<figure class="chart-card"><figcaption>' + esc(T("Ingresos por mes (últimos 6 meses)", "Income per month (last 6 months)")) + "</figcaption>" +
-      barChart(income, T("Ingresos por mes", "Income per month")) + "</figure>" +
-      '<figure class="chart-card"><figcaption>' + esc(T("Evolución de deudas", "Debt evolution")) + "</figcaption>" +
-      lineChart(months.map(monthLabel), [
-        { name: T("Deuda generada", "Debt issued"), color: "#f4b81c", values: issued },
-        { name: T("Cobrado", "Collected"), color: "#41d68a", values: collected },
-        { name: T("Pendiente", "Outstanding"), color: "#ff7b6b", values: pending }
-      ], T("Evolución de deudas", "Debt evolution")) +
-      '<div class="legend"><span class="lg gold"></span>' + esc(T("Deuda generada", "Debt issued")) +
-      '<span class="lg green"></span>' + esc(T("Cobrado", "Collected")) +
-      '<span class="lg red"></span>' + esc(T("Pendiente", "Outstanding")) + "</div></figure></div>";
+  function viewSummary() {
+    var m = metrics();
+    var st = S.state;
+    var months = lastMonths(m.today, 6);
+    var income = months.map(function (k) {
+      return { label: monthLabel(k), value: sum(st.payments.filter(function (p) { return p.date.slice(0, 7) === k; }), function (p) { return p.amount; }) };
+    });
 
-    if (!S.state.loaded) html += '<p class="hist-empty">' + esc(T("Cargando datos…", "Loading data…")) + "</p>";
+    var html = sectionHead(T("1. Comprobantes · lo que se cobró", "1. Receipts · money collected"),
+      T("Cada comprobante que generas es un cobro.", "Every receipt you issue is a payment collected."));
+    html += kpiGrid([
+      [T("Cobrado hoy", "Collected today"), fmt(sum(m.todayPayments, function (p) { return p.amount; })), "", m.todayPayments.length + " " + T("comprobante(s)", "receipt(s)")],
+      [T("Cobrado este mes", "Collected this month"), fmt(sum(m.monthPayments, function (p) { return p.amount; })), "", m.monthPayments.length + " " + T("comprobante(s)", "receipt(s)")],
+      [T("Total cobrado", "Total collected"), fmt(m.collected), "ok", st.payments.length + " " + T("comprobante(s)", "receipt(s)")]
+    ]);
+    html += '<div class="chart-grid one"><figure class="chart-card"><figcaption>' + esc(T("Cobrado por mes (últimos 6 meses)", "Collected per month (last 6 months)")) + "</figcaption>" +
+      barChart(income, T("Cobrado por mes", "Collected per month")) + "</figure></div>";
+
+    html += sectionHead(T("2. Deudas · servicios que no se pagaron completos", "2. Debts · services not paid in full"),
+      T("Solo incluye lo que un cliente todavía debe.", "Only what a customer still owes."));
+    html += kpiGrid([
+      [T("Falta por cobrar", "Still owed"), fmt(m.pending), "bad", m.pendingCount + " " + T("deuda(s) abierta(s)", "open debt(s)")],
+      [T("Deudas vencidas", "Overdue debts"), String(m.overdueCount), "bad", ""],
+      [T("Deudas pagadas", "Paid debts"), String(m.paidCount), "ok", ""]
+    ]);
+
+    var est = st.estimates;
+    var byStatus = function (k) { return est.filter(function (e) { return (e.expired ? "expired" : e.status) === k; }).length; };
+    html += sectionHead(T("3. Presupuestos · solo cotizaciones enviadas", "3. Estimates · quotes sent to customers"),
+      T("No son dinero cobrado ni deuda.", "They are neither money collected nor debt."));
+    html += kpiGrid([
+      [T("Presupuestos hechos", "Estimates made"), String(est.length), "", ""],
+      [T("Enviados / pendientes", "Sent / pending"), String(byStatus("sent") + byStatus("pending")), "warn", ""],
+      [T("Aprobados", "Approved"), String(byStatus("approved")), "ok", ""],
+      [T("Rechazados / vencidos", "Rejected / expired"), String(byStatus("rejected") + byStatus("expired")), "", ""]
+    ]);
+
+    if (!st.loaded) html += '<p class="hist-empty">' + esc(T("Cargando datos…", "Loading data…")) + "</p>";
     return html;
   }
 
@@ -306,7 +315,6 @@
         '<span data-l="' + esc(T("Estado", "Status")) + '">' + badge(d) + "</span>" +
         '<span class="c-act">' +
         (d.balance > 0 ? '<button type="button" class="primary" data-act="pay-debt" data-id="' + esc(d.id) + '">' + esc(T("Abonar", "Add payment")) + "</button>" : "") +
-        (d.refType === "estimate" ? '<button type="button" class="secondary-action" data-act="open-est" data-id="' + esc(d.refId) + '">' + esc(T("Presupuesto", "Estimate")) + "</button>" : "") +
         "</span>" + debtHistHtml(d) + "</div>";
     });
     return html + "</div>";
@@ -314,22 +322,53 @@
 
   function viewPayments() {
     var list = S.state.payments.slice().sort(function (a, b) { return (b.date + b.createdAt).localeCompare(a.date + a.createdAt); });
-    var html = '<div class="acc-toolbar"><span class="acc-hint">' + esc(T("Historial de pagos", "Payment history")) + " · " + list.length + "</span>" +
-      '<button type="button" class="primary" data-act="new-payment">' + esc(T("+ Registrar pago", "+ Record payment")) + "</button></div>";
-    if (!list.length) return html + '<p class="hist-empty">' + esc(S.state.loaded ? T("Aún no hay pagos registrados.", "No payments recorded yet.") : T("Cargando datos…", "Loading data…")) + "</p>";
+    var html = '<div class="acc-toolbar"><span class="acc-hint">' + esc(T("Comprobantes emitidos (cobros)", "Receipts issued (payments collected)")) + " · " + list.length + "</span>" +
+      '<button type="button" class="primary" data-act="new-receipt">' + esc(T("+ Nuevo comprobante", "+ New receipt")) + "</button></div>";
+    if (!list.length) return html + '<p class="hist-empty">' + esc(S.state.loaded ? T("Aún no has generado comprobantes.", "No receipts issued yet.") : T("Cargando datos…", "Loading data…")) + "</p>";
 
     html += '<div class="acc-table pay" role="table"><div class="acc-row head" role="row"><span>' + esc(T("Cliente / comprobante", "Customer / receipt")) + "</span><span>" +
-      esc(T("Fecha", "Date")) + "</span><span>" + esc(T("Importe", "Amount")) + "</span><span>" + esc(T("Método", "Method")) + "</span><span>" +
-      esc(T("Deuda", "Debt")) + "</span><span></span></div>";
+      esc(T("Fecha", "Date")) + "</span><span>" + esc(T("Cobrado", "Collected")) + "</span><span>" + esc(T("Método", "Method")) + "</span><span>" +
+      esc(T("Tipo", "Type")) + "</span><span></span></div>";
     list.forEach(function (p) {
       var d = p.debtId ? S.debtById(p.debtId) : null;
       html += '<div class="acc-row" role="row"><span class="c-main" data-l="' + esc(T("Cliente", "Customer")) + '"><strong>' + esc(p.client) + "</strong><small>" +
-        esc(p.receiptNo) + (p.service ? " · " + esc(p.service) : "") + (d ? " · <b>" + esc(payLabel(p, debtPayments(d))) + "</b>" : "") + "</small></span>" +
+        esc(p.receiptNo) + (p.service ? " · " + esc(p.service) : "") + "</small></span>" +
         '<span data-l="' + esc(T("Fecha", "Date")) + '">' + esc(p.date) + "</span>" +
-        '<span data-l="' + esc(T("Importe", "Amount")) + '"><strong>' + esc(fmt(p.amount)) + "</strong></span>" +
+        '<span data-l="' + esc(T("Cobrado", "Collected")) + '"><strong>' + esc(fmt(p.amount)) + "</strong></span>" +
         '<span data-l="' + esc(T("Método", "Method")) + '">' + esc(lbl(METHOD, p.method)) + "</span>" +
-        '<span data-l="' + esc(T("Deuda", "Debt")) + '">' + (d ? badge(d) + " <small>" + esc(T("saldo ", "balance ")) + esc(fmt(d.balance)) + "</small>" : esc(T("Pago suelto", "Stand-alone"))) + "</span>" +
-        '<span class="c-act"><button type="button" class="secondary-action" data-act="receipt" data-id="' + esc(p.id) + '">' + esc(T("Comprobante", "Receipt")) + "</button></span></div>";
+        '<span data-l="' + esc(T("Tipo", "Type")) + '">' + (d ? esc(payLabel(p, debtPayments(d))) + " <small>" + esc(T("de una deuda", "on a debt")) + "</small>" : esc(T("Cobro directo", "Direct payment"))) + "</span>" +
+        '<span class="c-act"><button type="button" class="secondary-action" data-act="receipt" data-id="' + esc(p.id) + '">' + esc(T("Ver / imprimir", "View / print")) + "</button></span></div>";
+    });
+    return html + "</div>";
+  }
+
+  var estFilter = "all", estSearch = "";
+  function viewEstimates() {
+    var q = estSearch.toLowerCase();
+    var list = S.state.estimates.filter(function (e) {
+      var v = e.expired ? "expired" : e.status;
+      if (estFilter !== "all" && v !== estFilter) return false;
+      if (q && (e.client + " " + e.number).toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    }).sort(function (a, b) { return (b.date + b.createdAt).localeCompare(a.date + a.createdAt); });
+    var opts = [["all", T("Todos", "All")]].concat(Object.keys(EST_STATUS).map(function (k) { return [k, lbl(EST_STATUS, k)]; }));
+    var html = '<div class="acc-toolbar">' +
+      '<select id="accEstFilter" aria-label="' + esc(T("Filtrar por estado", "Filter by status")) + '">' +
+      opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === estFilter ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select>" +
+      '<input id="accEstSearch" type="search" value="' + esc(estSearch) + '" placeholder="' + esc(T("Buscar cliente o número", "Search customer or number")) + '">' +
+      '<button type="button" class="primary" data-act="new-estimate">' + esc(T("+ Nuevo presupuesto", "+ New estimate")) + "</button></div>" +
+      '<p class="acc-hint sec-note">' + esc(T("Los presupuestos solo se envían al cliente. No generan deuda ni cobro.", "Estimates are only sent to the customer. They create no debt or payment.")) + "</p>";
+    if (!list.length) return html + '<p class="hist-empty">' + esc(S.state.loaded ? T("No hay presupuestos que coincidan.", "No estimates match.") : T("Cargando datos…", "Loading data…")) + "</p>";
+    html += '<div class="acc-table est" role="table"><div class="acc-row head" role="row"><span>' + esc(T("Cliente / número", "Customer / number")) + "</span><span>" +
+      esc(T("Fecha", "Date")) + "</span><span>" + esc(T("Válido hasta", "Valid until")) + "</span><span>" + esc(T("Total cotizado", "Quoted total")) + "</span><span>" + esc(T("Estado", "Status")) + "</span><span></span></div>";
+    list.forEach(function (e) {
+      var v = e.expired ? "expired" : e.status;
+      html += '<div class="acc-row" role="row"><span class="c-main" data-l="' + esc(T("Cliente", "Customer")) + '"><strong>' + esc(e.client) + "</strong><small>" + esc(e.number) + "</small></span>" +
+        '<span data-l="' + esc(T("Fecha", "Date")) + '">' + esc(e.date) + "</span>" +
+        '<span data-l="' + esc(T("Válido hasta", "Valid until")) + '">' + esc(e.validUntil || "—") + "</span>" +
+        '<span data-l="' + esc(T("Total cotizado", "Quoted total")) + '"><strong>' + esc(fmt(e.total)) + "</strong></span>" +
+        '<span data-l="' + esc(T("Estado", "Status")) + '"><span class="badge st-' + v + '">' + esc(lbl(EST_STATUS, v)) + "</span></span>" +
+        '<span class="c-act"><button type="button" class="secondary-action" data-act="open-est" data-id="' + esc(e.id) + '">' + esc(T("Abrir", "Open")) + "</button></span></div>";
     });
     return html + "</div>";
   }
@@ -361,34 +400,38 @@
       return html + '<p class="hist-empty">' + esc(T("No hay movimientos para ese cliente.", "No activity for that customer.")) + "</p>";
     }
 
-    var approved = est.filter(function (e) { return e.status === "approved"; });
-    var totalDebt = sum(debts, function (d) { return d.total; });
-    var paid = sum(pays, function (p) { return p.amount; });
-    var balance = sum(debts, function (d) { return d.balance; });
+    var collected = sum(pays, function (p) { return p.amount; });
+    var owed = sum(debts, function (d) { return d.balance; });
+    html += kpiGrid([
+      [T("Comprobantes · cobrado", "Receipts · collected"), fmt(collected), "ok", pays.length + " " + T("comprobante(s)", "receipt(s)")],
+      [T("Deudas · falta pagar", "Debts · still owed"), fmt(owed), owed > 0 ? "bad" : "ok", debts.length + " " + T("deuda(s)", "debt(s)")],
+      [T("Presupuestos · hechos", "Estimates · made"), String(est.length), "", T("solo cotizaciones", "quotes only")]
+    ]);
 
-    html += '<div class="kpi-grid small">' + [
-      [T("Presupuestos aprobados", "Approved estimates"), fmt(sum(approved, function (e) { return e.total; })), ""],
-      [T("Deudas generadas", "Debts issued"), fmt(totalDebt), ""],
-      [T("Pagos registrados", "Payments recorded"), fmt(paid), "ok"],
-      [T("Saldo pendiente", "Outstanding balance"), fmt(balance), balance > 0 ? "bad" : "ok"]
-    ].map(function (k) { return '<div class="kpi ' + k[2] + '"><span>' + esc(k[0]) + "</span><strong>" + esc(k[1]) + "</strong></div>"; }).join("") + "</div>";
+    html += sectionHead(T("Comprobantes (cobros)", "Receipts (payments)"), "");
+    html += pays.length ? '<div class="acc-table hist" role="table">' + pays.slice().sort(function (a, b) { return (b.date + b.createdAt).localeCompare(a.date + a.createdAt); }).map(function (p) {
+      return '<div class="acc-row" role="row"><span data-l="' + esc(T("Fecha", "Date")) + '">' + esc(p.date) + '</span><span class="c-main" data-l="' + esc(T("Comprobante", "Receipt")) +
+        '"><strong>' + esc(p.receiptNo) + "</strong><small>" + esc(p.service || "") + " · " + esc(lbl(METHOD, p.method)) + "</small></span>" +
+        '<span class="amt ok" data-l="' + esc(T("Cobrado", "Collected")) + '">' + esc(fmt(p.amount)) + "</span>" +
+        '<span class="c-act"><button type="button" class="secondary-action" data-act="receipt" data-id="' + esc(p.id) + '">' + esc(T("Ver", "View")) + "</button></span></div>";
+    }).join("") + "</div>" : '<p class="hist-empty">' + esc(T("Sin comprobantes.", "No receipts.")) + "</p>";
 
-    var moves = [];
-    approved.forEach(function (e) { moves.push({ date: e.date, at: e.createdAt, kind: T("Presupuesto aprobado", "Estimate approved"), ref: e.number, amount: e.total, cls: "" }); });
-    debts.forEach(function (d) { moves.push({ date: d.createdDate, at: d.createdAt, kind: T("Deuda generada", "Debt issued"), ref: d.refNumber || d.concept, amount: d.total, cls: "warn" }); });
-    pays.forEach(function (p) {
-      moves.push({ date: p.date, at: p.createdAt, kind: T("Pago registrado", "Payment recorded"), ref: p.receiptNo + " · " + lbl(METHOD, p.method), amount: -p.amount, cls: "ok" });
-      moves.push({ date: p.date, at: p.createdAt + "~", kind: T("Comprobante emitido", "Receipt issued"), ref: p.receiptNo, amount: null, cls: "", pid: p.id });
-    });
-    moves.sort(function (a, b) { return (b.date + b.at).localeCompare(a.date + a.at); });
+    html += sectionHead(T("Deudas", "Debts"), "");
+    html += debts.length ? '<div class="acc-table hist" role="table">' + debts.map(function (d) {
+      return '<div class="acc-row" role="row"><span data-l="' + esc(T("Registrada", "Registered")) + '">' + esc(d.createdDate) + '</span><span class="c-main" data-l="' + esc(T("Concepto", "Concept")) +
+        '"><strong>' + esc(d.concept) + "</strong><small>" + esc(T("Total ", "Total ")) + esc(fmt(d.total)) + " · " + esc(T("Abonado ", "Paid ")) + esc(fmt(d.paid)) + "</small></span>" +
+        '<span class="amt ' + (d.balance > 0 ? "warn" : "ok") + '" data-l="' + esc(T("Falta", "Remaining")) + '">' + esc(fmt(d.balance)) + "</span>" +
+        '<span class="c-act">' + badge(d) + "</span></div>";
+    }).join("") + "</div>" : '<p class="hist-empty">' + esc(T("Sin deudas.", "No debts.")) + "</p>";
 
-    html += '<h3 class="acc-sub">' + esc(T("Historial de transacciones", "Transaction history")) + "</h3><div class=\"acc-table hist\" role=\"table\">" +
-      moves.map(function (m) {
-        return '<div class="acc-row" role="row"><span data-l="' + esc(T("Fecha", "Date")) + '">' + esc(m.date) + '</span><span class="c-main" data-l="' + esc(T("Movimiento", "Movement")) +
-          '"><strong>' + esc(m.kind) + "</strong><small>" + esc(m.ref) + "</small></span>" +
-          '<span data-l="' + esc(T("Importe", "Amount")) + '" class="amt ' + m.cls + '">' + (m.amount == null ? "—" : esc((m.amount < 0 ? "−" : "+") + fmt(Math.abs(m.amount)))) + "</span>" +
-          '<span class="c-act">' + (m.pid ? '<button type="button" class="secondary-action" data-act="receipt" data-id="' + esc(m.pid) + '">' + esc(T("Ver", "View")) + "</button>" : "") + "</span></div>";
-      }).join("") + "</div>";
+    html += sectionHead(T("Presupuestos (solo cotizados)", "Estimates (quotes only)"), "");
+    html += est.length ? '<div class="acc-table hist" role="table">' + est.slice().sort(function (a, b) { return b.date.localeCompare(a.date); }).map(function (e) {
+      var v = e.expired ? "expired" : e.status;
+      return '<div class="acc-row" role="row"><span data-l="' + esc(T("Fecha", "Date")) + '">' + esc(e.date) + '</span><span class="c-main" data-l="' + esc(T("Presupuesto", "Estimate")) +
+        '"><strong>' + esc(e.number) + "</strong><small>" + esc(lbl(EST_STATUS, v)) + "</small></span>" +
+        '<span class="amt" data-l="' + esc(T("Cotizado", "Quoted")) + '">' + esc(fmt(e.total)) + "</span>" +
+        '<span class="c-act"><button type="button" class="secondary-action" data-act="open-est" data-id="' + esc(e.id) + '">' + esc(T("Abrir", "Open")) + "</button></span></div>";
+    }).join("") + "</div>" : '<p class="hist-empty">' + esc(T("Sin presupuestos.", "No estimates.")) + "</p>";
     return html;
   }
 
@@ -574,15 +617,19 @@
     else if (act === "new-payment") openPaymentForm("");
     else if (act === "cancel-form") closeForm();
     else if (act === "open-est" && window.FBGBudgets) { closePanel(); window.FBGBudgets.open(id); }
+    else if (act === "new-estimate") { closePanel(); var bb = document.getElementById("openBudgetButton"); if (bb) bb.click(); }
+    else if (act === "new-receipt") { closePanel(); var rb = document.getElementById("openReceiptButton"); if (rb) rb.click(); }
     else if (act === "receipt" && window.FBGReceipts) { closePanel(); window.FBGReceipts.openForPayment(id); }
   });
 
   panel.addEventListener("input", function (e) {
     if (e.target.id === "accDebtSearch") { debtSearch = e.target.value; renderBody(); keepFocus("accDebtSearch"); }
     if (e.target.id === "accClient") { clientQuery = e.target.value; renderBody(); keepFocus("accClient"); }
+    if (e.target.id === "accEstSearch") { estSearch = e.target.value; renderBody(); keepFocus("accEstSearch"); }
   });
   panel.addEventListener("change", function (e) {
     if (e.target.id === "accDebtFilter") { debtFilter = e.target.value; renderBody(); }
+    if (e.target.id === "accEstFilter") { estFilter = e.target.value; renderBody(); }
   });
 
   function keepFocus(id) {
@@ -592,7 +639,7 @@
 
   // ---------- render ----------
   function renderBody() {
-    body.innerHTML = tab === "summary" ? viewSummary() : tab === "debts" ? viewDebts() : tab === "payments" ? viewPayments() : viewClients();
+    body.innerHTML = tab === "summary" ? viewSummary() : tab === "debts" ? viewDebts() : tab === "payments" ? viewPayments() : tab === "estimates" ? viewEstimates() : viewClients();
   }
 
   function render() {
@@ -604,7 +651,7 @@
     if (panel.classList.contains("hidden")) return;
     // No se re-dibuja la lista mientras se escribe en un buscador (evita perder el foco)
     var a = document.activeElement;
-    if (a && (a.id === "accDebtSearch" || a.id === "accClient")) return;
+    if (a && (a.id === "accDebtSearch" || a.id === "accClient" || a.id === "accEstSearch")) return;
     render();
   });
 })();

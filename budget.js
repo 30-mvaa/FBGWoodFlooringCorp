@@ -692,17 +692,7 @@
       var opts = ["pending", "sent", "approved", "rejected"].map(function (k) {
         return '<option value="' + k + '"' + (k === e.status ? " selected" : "") + ">" + esc(statusLabel(k)) + "</option>";
       }).join("");
-      var debt = e.debtId ? S.debtById(e.debtId) : null;
-      var action = "";
-      if (e.debtId) {
-        action = '<span class="hist-note">' + esc(t("Cuenta por cobrar generada", "Receivable created")) +
-          (debt ? " · " + esc(t("saldo ", "balance ")) + esc(fmt(debt.balance)) : "") + "</span>";
-      } else if (e.status === "approved") {
-        action = '<div class="hist-debt"><input type="date" class="hist-due" value="' + esc(addDays(S.state.today || S.util.localDate(), 30)) +
-          '" aria-label="' + esc(t("Vencimiento", "Due date")) + '">' +
-          '<button type="button" class="secondary-action" data-act="debt" data-id="' + esc(e.id) + '">' +
-          esc(t("Generar cuenta por cobrar", "Create receivable")) + "</button></div>";
-      }
+      var action = e.debtId ? '<span class="hist-note">' + esc(t("Presupuesto antiguo vinculado a una deuda (solo lectura).", "Older estimate linked to a debt (read-only).")) + "</span>" : "";
       return '<article class="hist-card" data-id="' + esc(e.id) + '">' +
         '<div class="hist-main"><strong>' + esc(e.number) + " · " + esc(e.client) + "</strong>" +
         "<span>" + esc(e.date) + " · " + esc(fmt(e.total)) + "</span></div>" +
