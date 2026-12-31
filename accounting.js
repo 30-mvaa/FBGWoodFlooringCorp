@@ -242,6 +242,28 @@
     return '<span class="badge st-' + v + '">' + esc(lbl(DEBT_STATUS, v)) + "</span>";
   }
 
+  function debtPayments(d) {
+    return S.state.payments.filter(function (p) { return p.debtId === d.id; })
+      .sort(function (a, b) { return (a.date + a.createdAt).localeCompare(b.date + b.createdAt); });
+  }
+
+  function paidPct(d) { return d.total > 0 ? Math.max(0, Math.min(100, Math.round(d.paid / d.total * 100))) : 0; }
+
+  function debtInfoHtml(d) {
+    var ps = debtPayments(d);
+    return "<strong>" + esc(T("Deuda registrada el ", "Debt registered on ")) + esc(d.createdDate) + "</strong> · " + esc(T("Vence ", "Due ")) + esc(d.dueDate) +
+      "<br>" + esc(T("Total ", "Total ")) + esc(fmt(d.total)) + " · " + esc(T("Pagado ", "Paid ")) + esc(fmt(d.paid)) + " · <strong>" + esc(T("Falta ", "Remaining ")) + esc(fmt(d.balance)) + "</strong>" +
+      '<span class="debt-bar"><i style="width:' + paidPct(d) + '%"></i></span>' +
+      (ps.length ? "<br>" + esc(T("Abonos: ", "Payments: ")) + ps.map(function (p) { return esc(p.date) + " " + esc(fmt(p.amount)); }).join(" · ") : "");
+  }
+
+  function debtHistHtml(d) {
+    var ps = debtPayments(d);
+    if (!ps.length) return '<span class="c-hist"><small>' + esc(T("Sin abonos todavía", "No payments yet")) + "</small></span>";
+    return '<details class="c-hist"><summary>' + esc(T("Abonos", "Payments")) + " (" + ps.length + ")</summary><ul>" +
+      ps.map(function (p) { return "<li><span>" + esc(p.date) + "</span><strong>" + esc(fmt(p.amount)) + "</strong><span>" + esc(lbl(METHOD, p.method)) + " · " + esc(p.receiptNo) + "</span></li>"; }).join("") + "</ul></details>";
+  }
+
   function viewDebts() {
     var q = debtSearch.toLowerCase();
     var list = S.state.debts.filter(function (d) {
@@ -264,24 +286,24 @@
     }
 
     html += '<div class="acc-table" role="table">' +
-      '<div class="acc-row head" role="row"><span>' + esc(T("Cliente / concepto", "Customer / concept")) + "</span><span>" + esc(T("Vence", "Due")) +
+      '<div class="acc-row head" role="row"><span>' + esc(T("Cliente / concepto", "Customer / concept")) + "</span><span>" + esc(T("Registrada / vence", "Registered / due")) +
       "</span><span>" + esc(T("Total", "Total")) + "</span><span>" + esc(T("Pagado", "Paid")) + "</span><span>" + esc(T("Saldo", "Balance")) +
       "</span><span>" + esc(T("Estado", "Status")) + "</span><span></span></div>";
 
     list.forEach(function (d) {
       html += '<div class="acc-row st-row-' + debtView(d) + '" role="row">' +
         '<span class="c-main" data-l="' + esc(T("Cliente", "Customer")) + '"><strong>' + esc(d.client) + "</strong><small>" + esc(d.concept) +
-        (d.refNumber ? " · " + esc(d.refNumber) : "") + "</small></span>" +
-        '<span data-l="' + esc(T("Vence", "Due")) + '">' + esc(d.dueDate) + "</span>" +
+        (d.refNumber ? " · " + esc(d.refNumber) : "") + '</small><span class="debt-bar" title="' + paidPct(d) + '%"><i style="width:' + paidPct(d) + '%"></i></span></span>' +
+        '<span data-l="' + esc(T("Registrada / vence", "Registered / due")) + '"><strong>' + esc(d.createdDate) + "</strong><small>" + esc(T("Vence ", "Due ")) + esc(d.dueDate) + "</small></span>" +
         '<span data-l="Total">' + esc(fmt(d.total)) + "</span>" +
         '<span data-l="' + esc(T("Pagado", "Paid")) + '">' + esc(fmt(d.paid)) + "</span>" +
         '<span data-l="' + esc(T("Saldo", "Balance")) + '"><strong>' + esc(fmt(d.balance)) + "</strong></span>" +
         '<span data-l="' + esc(T("Estado", "Status")) + '">' + badge(d) + "</span>" +
         '<span class="c-act">' +
-        (d.balance > 0 ? '<button type="button" class="secondary-action" data-act="pay-debt" data-id="' + esc(d.id) + '">' + esc(T("Registrar pago", "Record payment")) + "</button>" : "") +
+        (d.balance > 0 ? '<button type="button" class="primary" data-act="pay-debt" data-id="' + esc(d.id) + '">' + esc(T("Abonar", "Add payment")) + "</button>" : "") +
         '<button type="button" class="secondary-action" data-act="edit-debt" data-id="' + esc(d.id) + '">' + esc(T("Editar", "Edit")) + "</button>" +
         (d.refType === "estimate" ? '<button type="button" class="secondary-action" data-act="open-est" data-id="' + esc(d.refId) + '">' + esc(T("Presupuesto", "Estimate")) + "</button>" : "") +
-        "</span></div>";
+        "</span>" + debtHistHtml(d) + "</div>";
     });
     return html + "</div>";
   }
@@ -406,12 +428,13 @@
         open.map(function (d) { return '<option value="' + esc(d.id) + '"' + (d0 && d0.id === d.id ? " selected" : "") + ">" + esc(d.client + " · " + d.concept.slice(0, 40) + " · " + T("saldo ", "balance ") + fmt(d.balance)) + "</option>"; }).join("") + "</select>", true) +
       field("fpClient", T("Cliente", "Customer"), '<input id="fpClient" required maxlength="120" value="' + esc(d0 ? d0.client : "") + '"' + (d0 ? " readonly" : "") + ">") +
       field("fpDate", T("Fecha de pago", "Payment date"), '<input id="fpDate" type="date" required value="' + esc(today) + '">') +
-      field("fpAmount", T("Valor recibido (USD)", "Amount received (USD)"), '<input id="fpAmount" type="number" min="0.01" step="0.01" inputmode="decimal" required value="' + (d0 ? d0.balance.toFixed(2) : "") + '"' + (d0 ? ' max="' + d0.balance + '"' : "") + ">") +
+      field("fpAmount", T("Valor recibido (USD)", "Amount received (USD)"), '<input id="fpAmount" type="number" min="0.01" step="0.01" inputmode="decimal" required value="' + (d0 ? d0.balance.toFixed(2) : "") + '"' + (d0 ? ' max="' + d0.balance + '"' : "") + ">" +
+        '<button type="button" class="secondary-action" id="fpFull" data-act="pay-full"' + (d0 ? "" : " hidden") + ">" + esc(T("Pagar saldo completo", "Pay full balance")) + "</button>") +
       field("fpMethod", T("Método de pago", "Payment method"), '<select id="fpMethod">' + Object.keys(METHOD).map(function (k) { return '<option value="' + k + '">' + esc(lbl(METHOD, k)) + "</option>"; }).join("") + "</select>") +
       field("fpService", T("Servicio o concepto del comprobante", "Service or receipt concept"), '<input id="fpService" required maxlength="160" value="' + esc(d0 ? d0.concept.slice(0, 160) : "") + '">', true) +
       field("fpNotes", T("Observaciones", "Notes"), '<textarea id="fpNotes" rows="2" maxlength="1000"></textarea>', true) +
       "</div>" +
-      '<p class="hist-note" id="fpInfo">' + (d0 ? esc(T("Saldo pendiente: ", "Outstanding balance: ") + fmt(d0.balance)) : "") + "</p>" +
+      '<p class="hist-note" id="fpInfo">' + (d0 ? debtInfoHtml(d0) : "") + "</p>" +
       '<div class="receipt-actions"><button type="submit" class="primary" id="fpSubmit">' + esc(T("Registrar pago", "Record payment")) + '</button><button type="button" class="secondary-action" data-act="cancel-form">' + esc(T("Cancelar", "Cancel")) + "</button></div>" +
       '<p class="receipt-status" id="accFormStatus" role="status"></p></form>';
     formEl.classList.remove("hidden");
@@ -433,9 +456,9 @@
       client.value = d.client; client.readOnly = true;
       amount.max = String(d.balance); if (!amount.value) amount.value = d.balance.toFixed(2);
       if (!service.value) service.value = d.concept.slice(0, 160);
-      $("fpInfo").textContent = T("Saldo pendiente: ", "Outstanding balance: ") + fmt(d.balance);
+      $("fpInfo").innerHTML = debtInfoHtml(d); $("fpFull").hidden = false;
     } else {
-      client.readOnly = false; amount.removeAttribute("max"); $("fpInfo").textContent = "";
+      client.readOnly = false; amount.removeAttribute("max"); $("fpInfo").textContent = ""; $("fpFull").hidden = true;
     }
   });
 
@@ -472,7 +495,9 @@
           esc(fmt(res.payment.amount) + " · " + res.payment.client + " · " + res.payment.receiptNo) + "</p>" +
           (res.debt ? "<p>" + esc(T("Saldo pendiente: ", "Outstanding balance: ") + fmt(res.debt.balance)) + "</p>" : "") +
           '<div class="receipt-actions"><button type="button" class="primary" data-act="receipt" data-id="' + esc(res.payment.id) + '">' +
-          esc(T("Generar comprobante", "Generate receipt")) + '</button><button type="button" class="secondary-action" data-act="cancel-form">' + esc(T("Cerrar", "Close")) + "</button></div></div>";
+          esc(T("Generar comprobante", "Generate receipt")) + "</button>" +
+          (res.debt && res.debt.balance > 0 ? '<button type="button" class="primary" data-act="pay-debt" data-id="' + esc(res.debt.id) + '">' + esc(T("Registrar otro abono", "Record another payment")) + "</button>" : "") +
+          '<button type="button" class="secondary-action" data-act="cancel-form">' + esc(T("Cerrar", "Close")) + "</button></div></div>";
         render();
       } catch (err) {
         // Con el mismo id, reintentar nunca duplica el pago
@@ -490,6 +515,7 @@
     if (act === "new-debt") openDebtForm(null);
     else if (act === "edit-debt") openDebtForm(S.debtById(id));
     else if (act === "pay-debt") openPaymentForm(id);
+    else if (act === "pay-full") { var dd = S.debtById($("fpDebt").value); if (dd) $("fpAmount").value = dd.balance.toFixed(2); }
     else if (act === "new-payment") openPaymentForm("");
     else if (act === "cancel-form") closeForm();
     else if (act === "open-est" && window.FBGBudgets) { closePanel(); window.FBGBudgets.open(id); }

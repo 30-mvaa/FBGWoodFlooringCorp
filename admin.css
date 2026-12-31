@@ -346,13 +346,22 @@ input:disabled,select:disabled,textarea:disabled{opacity:.6;cursor:not-allowed}
 
 /* tablas: en pantallas pequeñas cada fila es una tarjeta */
 .acc-table{display:grid;gap:8px}
-.acc-row{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(86px,.8fr) minmax(86px,.8fr) minmax(86px,.8fr) minmax(86px,.8fr) minmax(110px,1fr) minmax(0,1.6fr);gap:8px 12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.04);font-size:14px}
+.acc-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(118px,.9fr) minmax(86px,.8fr) minmax(86px,.8fr) minmax(86px,.8fr) minmax(110px,1fr) minmax(0,1.6fr);gap:8px 12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.04);font-size:14px}
 .acc-row>span{min-width:0;overflow-wrap:anywhere}
 .acc-row.head{background:transparent;border-color:transparent;padding-top:0;padding-bottom:0;font:700 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
 .acc-row small{display:block;color:var(--mut);font-size:12px}
 .acc-row .c-main strong{display:block}
 .acc-row .c-act{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 .acc-row .c-act button{width:auto;min-height:38px;padding:6px 14px;font-size:12.5px}
+.debt-bar{display:block;height:6px;margin-top:6px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.debt-bar>i{display:block;height:100%;background:linear-gradient(90deg,#41d68a,#f4b81c);border-radius:99px}
+.acc-row .c-hist{grid-column:1/-1;font-size:13px;color:var(--mut)}
+.acc-row .c-hist summary{cursor:pointer;font-weight:600;color:var(--gold,#f4b81c)}
+.acc-row .c-hist ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.acc-row .c-hist li{display:grid;grid-template-columns:110px 100px 1fr;gap:8px}
+#fpFull{width:auto;margin-top:8px;min-height:38px;padding:6px 14px;font-size:12.5px}
+#fpInfo .debt-bar{max-width:320px}
+@media(max-width:600px){.acc-row .c-hist li{grid-template-columns:1fr 1fr}.acc-row .c-hist li span:last-child{grid-column:1/-1}}
 .st-row-overdue{border-color:rgba(255,123,107,.55)}
 .st-row-partial{border-color:rgba(244,184,28,.45)}
 .st-row-paid{border-color:rgba(65,214,138,.35)}
