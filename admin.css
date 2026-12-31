@@ -358,7 +358,7 @@ input:disabled,select:disabled,textarea:disabled{opacity:.6;cursor:not-allowed}
 .acc-row .c-hist{grid-column:1/-1;font-size:13px;color:var(--mut)}
 .acc-row .c-hist summary{cursor:pointer;font-weight:600;color:var(--gold,#f4b81c)}
 .acc-row .c-hist ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
-.acc-row .c-hist li{display:grid;grid-template-columns:110px 100px 1fr;gap:8px}
+.acc-row .c-hist li{display:grid;grid-template-columns:120px 100px 100px 1fr;gap:8px}.acc-row .c-hist li em{font-style:normal;font-weight:700;color:var(--text,#fff)}.amt-paid{color:#41d68a;font-weight:700}
 #fpFull{width:auto;margin-top:8px;min-height:38px;padding:6px 14px;font-size:12.5px}
 #fpInfo .debt-bar{max-width:320px}
 @media(max-width:600px){.acc-row .c-hist li{grid-template-columns:1fr 1fr}.acc-row .c-hist li span:last-child{grid-column:1/-1}}

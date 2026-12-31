@@ -247,21 +247,26 @@
       .sort(function (a, b) { return (a.date + a.createdAt).localeCompare(b.date + b.createdAt); });
   }
 
+  function payLabel(p, ps) {
+    var i = ps.findIndex(function (x) { return x.id === p.id; });
+    return i <= 0 ? T("Abono inicial", "Initial payment") : T("Abono ", "Payment ") + (i + 1);
+  }
+
   function paidPct(d) { return d.total > 0 ? Math.max(0, Math.min(100, Math.round(d.paid / d.total * 100))) : 0; }
 
   function debtInfoHtml(d) {
     var ps = debtPayments(d);
     return "<strong>" + esc(T("Deuda registrada el ", "Debt registered on ")) + esc(d.createdDate) + "</strong> · " + esc(T("Vence ", "Due ")) + esc(d.dueDate) +
-      "<br>" + esc(T("Total ", "Total ")) + esc(fmt(d.total)) + " · " + esc(T("Pagado ", "Paid ")) + esc(fmt(d.paid)) + " · <strong>" + esc(T("Falta ", "Remaining ")) + esc(fmt(d.balance)) + "</strong>" +
+      "<br>" + esc(T("Valor total ", "Total ")) + "<strong>" + esc(fmt(d.total)) + "</strong> · " + esc(T("Abonado ", "Paid so far ")) + "<strong>" + esc(fmt(d.paid)) + "</strong> · " + esc(T("Falta ", "Remaining ")) + "<strong>" + esc(fmt(d.balance)) + "</strong>" +
       '<span class="debt-bar"><i style="width:' + paidPct(d) + '%"></i></span>' +
-      (ps.length ? "<br>" + esc(T("Abonos: ", "Payments: ")) + ps.map(function (p) { return esc(p.date) + " " + esc(fmt(p.amount)); }).join(" · ") : "");
+      (ps.length ? "<br>" + ps.map(function (p) { return esc(payLabel(p, ps)) + ": " + esc(fmt(p.amount)) + " (" + esc(p.date) + ")"; }).join("<br>") : "<br>" + esc(T("Sin abonos todavía", "No payments yet")));
   }
 
   function debtHistHtml(d) {
     var ps = debtPayments(d);
     if (!ps.length) return '<span class="c-hist"><small>' + esc(T("Sin abonos todavía", "No payments yet")) + "</small></span>";
     return '<details class="c-hist"><summary>' + esc(T("Abonos", "Payments")) + " (" + ps.length + ")</summary><ul>" +
-      ps.map(function (p) { return "<li><span>" + esc(p.date) + "</span><strong>" + esc(fmt(p.amount)) + "</strong><span>" + esc(lbl(METHOD, p.method)) + " · " + esc(p.receiptNo) + "</span></li>"; }).join("") + "</ul></details>";
+      ps.map(function (p) { return "<li><em>" + esc(payLabel(p, ps)) + "</em><span>" + esc(p.date) + "</span><strong>" + esc(fmt(p.amount)) + "</strong><span>" + esc(lbl(METHOD, p.method)) + " · " + esc(p.receiptNo) + "</span></li>"; }).join("") + "</ul></details>";
   }
 
   function viewDebts() {
@@ -287,7 +292,7 @@
 
     html += '<div class="acc-table" role="table">' +
       '<div class="acc-row head" role="row"><span>' + esc(T("Cliente / concepto", "Customer / concept")) + "</span><span>" + esc(T("Registrada / vence", "Registered / due")) +
-      "</span><span>" + esc(T("Total", "Total")) + "</span><span>" + esc(T("Pagado", "Paid")) + "</span><span>" + esc(T("Saldo", "Balance")) +
+      "</span><span>" + esc(T("Valor total", "Total")) + "</span><span>" + esc(T("Abonado", "Paid so far")) + "</span><span>" + esc(T("Falta", "Remaining")) +
       "</span><span>" + esc(T("Estado", "Status")) + "</span><span></span></div>";
 
     list.forEach(function (d) {
@@ -295,9 +300,9 @@
         '<span class="c-main" data-l="' + esc(T("Cliente", "Customer")) + '"><strong>' + esc(d.client) + "</strong><small>" + esc(d.concept) +
         (d.refNumber ? " · " + esc(d.refNumber) : "") + '</small><span class="debt-bar" title="' + paidPct(d) + '%"><i style="width:' + paidPct(d) + '%"></i></span></span>' +
         '<span data-l="' + esc(T("Registrada / vence", "Registered / due")) + '"><strong>' + esc(d.createdDate) + "</strong><small>" + esc(T("Vence ", "Due ")) + esc(d.dueDate) + "</small></span>" +
-        '<span data-l="Total">' + esc(fmt(d.total)) + "</span>" +
-        '<span data-l="' + esc(T("Pagado", "Paid")) + '">' + esc(fmt(d.paid)) + "</span>" +
-        '<span data-l="' + esc(T("Saldo", "Balance")) + '"><strong>' + esc(fmt(d.balance)) + "</strong></span>" +
+        '<span data-l="' + esc(T("Valor total", "Total")) + '"><strong>' + esc(fmt(d.total)) + "</strong></span>" +
+        '<span data-l="' + esc(T("Abonado", "Paid so far")) + '" class="amt-paid">' + esc(fmt(d.paid)) + "<small>" + paidPct(d) + "%</small></span>" +
+        '<span data-l="' + esc(T("Falta", "Remaining")) + '"><strong>' + esc(fmt(d.balance)) + "</strong></span>" +
         '<span data-l="' + esc(T("Estado", "Status")) + '">' + badge(d) + "</span>" +
         '<span class="c-act">' +
         (d.balance > 0 ? '<button type="button" class="primary" data-act="pay-debt" data-id="' + esc(d.id) + '">' + esc(T("Abonar", "Add payment")) + "</button>" : "") +
@@ -319,7 +324,7 @@
     list.forEach(function (p) {
       var d = p.debtId ? S.debtById(p.debtId) : null;
       html += '<div class="acc-row" role="row"><span class="c-main" data-l="' + esc(T("Cliente", "Customer")) + '"><strong>' + esc(p.client) + "</strong><small>" +
-        esc(p.receiptNo) + (p.service ? " · " + esc(p.service) : "") + "</small></span>" +
+        esc(p.receiptNo) + (p.service ? " · " + esc(p.service) : "") + (d ? " · <b>" + esc(payLabel(p, debtPayments(d))) + "</b>" : "") + "</small></span>" +
         '<span data-l="' + esc(T("Fecha", "Date")) + '">' + esc(p.date) + "</span>" +
         '<span data-l="' + esc(T("Importe", "Amount")) + '"><strong>' + esc(fmt(p.amount)) + "</strong></span>" +
         '<span data-l="' + esc(T("Método", "Method")) + '">' + esc(lbl(METHOD, p.method)) + "</span>" +
