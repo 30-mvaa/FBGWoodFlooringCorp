@@ -408,3 +408,9 @@ input:disabled,select:disabled,textarea:disabled{opacity:.6;cursor:not-allowed}
 .budget-item-row.has-unit{grid-template-columns:minmax(120px,1.1fr) minmax(130px,2fr) 84px minmax(90px,1fr) minmax(110px,1fr) 92px 40px}
 .budget-item-unit{padding-left:10px;padding-right:26px;font-size:13px}
 @media(max-width:900px){.budget-item-row.has-unit{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Contabilidad: altura estable al cambiar de pestaña (no se encoge ni salta) */
+.receipt-panel.acc-panel{height:min(90vh,920px);height:min(90dvh,920px)}
+@media(max-width:760px){
+  .receipt-panel.acc-panel{height:92vh;height:92dvh}
+  .acc-tab{padding:0 12px;font-size:12px;letter-spacing:.02em}
+}
