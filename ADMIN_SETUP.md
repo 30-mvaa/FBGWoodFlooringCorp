@@ -71,3 +71,49 @@ deno check --config supabase/functions/admin-check-session/deno.json supabase/fu
 - Comprobar sesión válida, sesión expirada y cierre de sesión.
 - Confirmar que abrir `/admin.html` sin una sesión válida no permite mostrar el dashboard.
 - Confirmar que ninguna clave privada aparece en archivos estáticos ni en el repositorio.
+
+---
+
+## Contabilidad, presupuestos y comprobantes (Google Sheets)
+
+Desde esta versión el panel guarda presupuestos, deudas y pagos en **Google Sheets**.
+
+- Función nueva: `supabase/functions/admin-data` (valida la sesión del panel en cada operación y habla con Google Sheets desde el servidor).
+- Hojas que crea sola, con encabezados: `Presupuestos`, `Deudas`, `Pagos`.
+- Las credenciales de Google viven únicamente como secretos de Supabase. Nunca van en el navegador ni en GitHub.
+- Los saldos, el estado de cada deuda y los vencimientos se **recalculan siempre desde la hoja Pagos**: si alguien edita a mano los saldos en Google Sheets, el sistema los corrige al leer.
+- Los movimientos no se borran: un pago registrado no se elimina; los registros llevan un identificador único y reintentar una operación nunca duplica.
+
+### Configuración (una sola vez)
+
+1. **Google Cloud** (console.cloud.google.com): crear un proyecto y activar **Google Sheets API**.
+2. **IAM y administración → Cuentas de servicio → Crear**. Nombre sugerido: `fbg-sheets`. No necesita roles. En la pestaña **Claves → Agregar clave → JSON** se descarga un archivo `.json`. No lo subas a GitHub.
+3. Crear una hoja de cálculo vacía en Google Sheets (por ejemplo «FBG – Contabilidad») y **compartirla con el correo de la cuenta de servicio** (campo `client_email` del JSON) con permiso de **Editor**.
+4. Copiar el ID de la hoja: está en la URL, entre `/d/` y `/edit`.
+5. Guardar los secretos en Supabase (el segundo comando lee el archivo sin mostrarlo):
+
+```bash
+supabase secrets set GOOGLE_SHEET_ID='ID_DE_LA_HOJA'
+supabase secrets set GOOGLE_SERVICE_ACCOUNT_JSON="$(cat ~/Downloads/NOMBRE-DEL-ARCHIVO.json)"
+```
+
+6. Publicar la función (igual que las demás):
+
+```bash
+supabase functions deploy admin-data
+```
+
+   Si Docker no está abierto, agregar `--use-api`.
+
+7. Borrar el `.json` descargado de la computadora cuando termine.
+
+### Pruebas automáticas
+
+```bash
+node supabase/functions/admin-data/core.test.mjs     # reglas de negocio (saldos, pagos, duplicados)
+node supabase/functions/admin-data/sheets.test.mjs   # cliente de Google Sheets contra una API simulada
+```
+
+### Flujo
+
+Presupuesto → aprobado → «Generar cuenta por cobrar» (Contabilidad) → pago (parcial o total) → saldo automático → comprobante (Service receipts) → todo queda en Google Sheets.

@@ -32,3 +32,8 @@ package-lock.json
 *.zip
 *.mp4.tmp
 ads-assets/
+
+# Credenciales de Google (nunca subir)
+*service-account*.json
+google-credentials*.json
+fbg-sheets*.json

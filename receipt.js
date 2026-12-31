@@ -10,7 +10,7 @@
   var panel = byId("receiptPanel");
   var form = byId("receiptForm");
 
-  if (!openButton || !closeButton || !panel || !form) return;
+  if (!openButton || !closeButton || !panel || !form || !window.FBGStore) return;
 
   var language = byId("receiptLanguage");
   var client = byId("receiptClient");
@@ -27,6 +27,23 @@
   var status = byId("receiptStatus");
   var lastBlob = null;
   var lastFilename = "FBG-Service-Receipt.pdf";
+
+  // ---- Contabilidad: pago relacionado, método, historial ----
+  var S = window.FBGStore;
+  var debtSelect = byId("receiptDebt");
+  var methodSelect = byId("receiptMethod");
+  var payDate = byId("receiptPayDate");
+  var numberField = byId("receiptNumber");
+  var notesField = byId("receiptNotes");
+  var debtInfo = byId("receiptDebtInfo");
+  var newButton = byId("newReceiptButton");
+  var printButton = byId("printReceiptButton");
+  var historyList = byId("receiptHistoryList");
+  var historySearch = byId("receiptHistorySearch");
+  var lockNote = byId("receiptLockNote");
+  var currentPaymentId = null;   // identifica el pago de este formulario (evita duplicados)
+  var registered = null;         // pago ya registrado en Contabilidad
+  var saving = false;
 
   function localDate() {
     var now = new Date();
@@ -66,16 +83,14 @@
     document.querySelector('label[for="receiptDescription"]').textContent =
       spanish ? "Descripción" : "Description";
     document.querySelector('label[for="receiptPrice"]').textContent =
-      spanish ? "Precio (USD)" : "Price (USD)";
+      spanish ? "Importe recibido (USD)" : "Amount received (USD)";
 
     translateButton.textContent = spanish
       ? "Traducir al español"
       : "Translate to Spanish";
     translateButton.classList.toggle("hidden", spanish);
 
-    generateButton.textContent = spanish
-      ? "Generar PDF"
-      : "Generate PDF";
+    setGenerateLabel(spanish);
 
     downloadButton.textContent = spanish
       ? "Descargar PDF"
@@ -88,6 +103,50 @@
     byId("receiptReadyText").textContent = spanish
       ? "Tu comprobante PDF está listo."
       : "Your PDF is ready.";
+
+    applyNewLabels(spanish);
+  }
+
+  var METHODS = {
+    cash: ["Efectivo", "Cash"], zelle: ["Zelle", "Zelle"], check: ["Cheque", "Check"],
+    card: ["Tarjeta", "Card"], transfer: ["Transferencia", "Bank transfer"], other: ["Otro", "Other"]
+  };
+  function methodLabel(key, spanish) {
+    var m = METHODS[key] || METHODS.other;
+    return spanish ? m[0] : m[1];
+  }
+
+  var NEW_LABELS = {
+    receiptDebt:    ["Deuda relacionada (opcional)", "Related debt (optional)"],
+    receiptMethod:  ["Método de pago", "Payment method"],
+    receiptPayDate: ["Fecha de pago", "Payment date"],
+    receiptNumber:  ["Número de comprobante", "Receipt number"],
+    receiptNotes:   ["Observaciones (opcional)", "Notes (optional)"]
+  };
+
+  function setGenerateLabel(spanish) {
+    if (spanish === undefined) spanish = language.value === "es";
+    generateButton.textContent = registered
+      ? (spanish ? "Generar PDF" : "Generate PDF")
+      : (spanish ? "Generar PDF y registrar pago" : "Generate PDF and record payment");
+  }
+
+  function applyNewLabels(spanish) {
+    Object.keys(NEW_LABELS).forEach(function (id) {
+      var l = document.querySelector('label[for="' + id + '"]');
+      if (l) l.textContent = spanish ? NEW_LABELS[id][0] : NEW_LABELS[id][1];
+    });
+    Array.prototype.forEach.call(methodSelect.options, function (o) { o.textContent = methodLabel(o.value, spanish); });
+    byId("receiptHistoryTitle").textContent = spanish ? "Historial de comprobantes y pagos" : "Receipts and payment history";
+    historySearch.placeholder = spanish ? "Buscar por cliente o número" : "Search by customer or number";
+    newButton.textContent = spanish ? "Nuevo comprobante" : "New receipt";
+    printButton.textContent = spanish ? "Imprimir" : "Print";
+    byId("receiptPrivacyText").textContent = spanish
+      ? "El comprobante y el pago se registran en tu hoja de Google Sheets (pestaña «Pagos»). La traducción externa solo recibe los campos de trabajo realizado y descripción."
+      : "The receipt and payment are recorded in your Google Sheets («Pagos» tab). The external translation only receives the work performed and description fields.";
+    fillDebts();
+    renderHistory();
+    renderLockNote();
   }
 
   function splitText(text, maxLength) {
@@ -148,14 +207,19 @@
     document.body.classList.toggle("modal-open", openIt);
   }
 
-  openButton.addEventListener("click", function () {
-    var other = byId("budgetPanel");
-    if (other) other.classList.add("hidden");
+  function openPanel() {
+    ["budgetPanel", "accountingPanel"].forEach(function (pid) {
+      var other = byId(pid);
+      if (other) other.classList.add("hidden");
+    });
     panel.classList.remove("hidden");
     panel.scrollTop = 0;
     setModal(true);
+    S.refresh().catch(function () {});
     client.focus({ preventScroll: true });
-  });
+  }
+
+  openButton.addEventListener("click", openPanel);
 
   closeButton.addEventListener("click", function () {
     panel.classList.add("hidden");
@@ -306,14 +370,18 @@
       y = addWrappedText(doc, value, valueX, y, 120, 5) + 7;
     }
 
-    field(spanish ? "Cliente:" : "Customer:", client.value.trim());
-    field(
-      spanish ? "Fecha:" : "Date:",
-      new Date(date.value + "T12:00:00").toLocaleDateString(
+    function prettyDate(iso) {
+      return new Date(iso + "T12:00:00").toLocaleDateString(
         spanish ? "es-US" : "en-US",
         { year: "numeric", month: "long", day: "numeric" }
-      )
-    );
+      );
+    }
+
+    field(spanish ? "Comprobante N.º:" : "Receipt #:", numberField.value.trim() || "—");
+    field(spanish ? "Cliente:" : "Customer:", client.value.trim());
+    field(spanish ? "Fecha del servicio:" : "Service date:", prettyDate(date.value));
+    field(spanish ? "Fecha de pago:" : "Payment date:", prettyDate(payDate.value || date.value));
+    field(spanish ? "Método de pago:" : "Payment method:", methodLabel(methodSelect.value, spanish));
     field(spanish ? "Servicio:" : "Service:", service.value.trim());
 
     y += 3;
@@ -322,6 +390,7 @@
     y += 12;
 
     function section(title, content) {
+      if (!String(content || "").trim()) return;
       doc.setFont("helvetica", "bold");
       doc.setFontSize(11);
       doc.setTextColor(blue[0], blue[1], blue[2]);
@@ -344,6 +413,10 @@
       description.value.trim()
     );
 
+    if (notesField.value.trim()) {
+      section(spanish ? "Observaciones" : "Notes", notesField.value.trim());
+    }
+
     if (y > 245) {
       doc.addPage();
       y = 25;
@@ -354,7 +427,7 @@
     doc.setFont("helvetica", "bold");
     doc.setFontSize(11);
     doc.setTextColor(navy[0], navy[1], navy[2]);
-    doc.text(spanish ? "TOTAL DEL SERVICIO" : "SERVICE TOTAL", left + 7, y + 10);
+    doc.text(spanish ? "IMPORTE RECIBIDO" : "AMOUNT RECEIVED", left + 7, y + 10);
 
     doc.setFontSize(17);
     doc.setTextColor(blue[0], blue[1], blue[2]);
@@ -365,7 +438,26 @@
       { align: "right" }
     );
 
-    y += 43;
+    y += 33;
+
+    // Si el pago está asociado a una deuda: saldo anterior y saldo pendiente
+    var bal = balanceInfo();
+    if (bal) {
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.setTextColor(muted[0], muted[1], muted[2]);
+      doc.text(spanish ? "Saldo anterior:" : "Previous balance:", left + 7, y);
+      doc.text("$" + bal.before.toFixed(2) + " USD", 183, y, { align: "right" });
+      y += 7;
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(dark[0], dark[1], dark[2]);
+      doc.text(spanish ? "Saldo pendiente:" : "Remaining balance:", left + 7, y);
+      doc.text("$" + bal.after.toFixed(2) + " USD", 183, y, { align: "right" });
+      y += 10;
+    } else {
+      y += 4;
+    }
+
     doc.setDrawColor(220, 226, 236);
     doc.line(left, y, 190, y);
     y += 9;
@@ -403,38 +495,140 @@
     return lastBlob;
   }
 
+  // ---------- registro del pago + comprobante ----------
+  function newPaymentId() { return S.util.uid("PAY"); }
+
+  function balanceInfo() {
+    // Saldo antes y después de ESTE pago (solo si está asociado a una deuda)
+    var p = registered;
+    if (!p || !p.debtId) return null;
+    var debt = S.debtById(p.debtId);
+    if (!debt) return null;
+    var paidThrough = 0;
+    S.state.payments.forEach(function (x) {
+      if (x.debtId === p.debtId && (x.createdAt < p.createdAt || x.id === p.id)) paidThrough += Math.round(x.amount * 100);
+    });
+    var after = Math.max(0, Math.round(debt.total * 100) - paidThrough) / 100;
+    return { before: Math.round((after + p.amount) * 100) / 100, after: after };
+  }
+
+  function setLocked(value) {
+    [client, date, service, work, description, price, translateButton, debtSelect, methodSelect, payDate, notesField].forEach(function (el) {
+      if (el) el.disabled = value;
+    });
+    renderLockNote();
+  }
+
+  function renderLockNote() {
+    if (!lockNote) return;
+    if (!registered) { lockNote.classList.add("hidden"); lockNote.textContent = ""; return; }
+    var spanish = language.value === "es";
+    lockNote.classList.remove("hidden");
+    lockNote.textContent = spanish
+      ? "Pago registrado (" + registered.receiptNo + "). Los datos quedan bloqueados para no duplicar el registro; puedes volver a generar el PDF. Para otro pago pulsa «Nuevo comprobante»."
+      : "Payment recorded (" + registered.receiptNo + "). Data is locked to avoid duplicate records; you can regenerate the PDF. For another payment press “New receipt”.";
+  }
+
+  function resetReceipt() {
+    registered = null;
+    currentPaymentId = newPaymentId();
+    form.reset();
+    setLocked(false);
+    language.value = language.value || "en";
+    date.value = localDate();
+    payDate.value = localDate();
+    methodSelect.value = "cash";
+    numberField.value = "";
+    numberField.placeholder = language.value === "es" ? "Se asigna al registrar el pago" : "Assigned when the payment is recorded";
+    client.readOnly = false;
+    price.removeAttribute("max");
+    shareArea.classList.add("hidden");
+    lastBlob = null;
+    showStatus("");
+    fillDebts();
+    updateLanguage();
+  }
+
   form.addEventListener("submit", async function (event) {
     event.preventDefault();
 
+    if (saving) return;
     if (!form.reportValidity()) return;
 
-    if (!Number.isFinite(Number(price.value)) || Number(price.value) < 0) {
-      showStatus(L("Ingresa un precio válido.", "Enter a valid price."), "error");
+    var amount = Number(price.value);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      showStatus(L("Ingresa un importe recibido mayor que cero.", "Enter an amount received greater than zero."), "error");
       return;
     }
 
-    if (!date.value) {
-      showStatus(L("Selecciona la fecha del servicio.", "Select the service date."), "error");
+    if (!date.value || !payDate.value) {
+      showStatus(L("Selecciona la fecha del servicio y la fecha de pago.", "Select the service date and the payment date."), "error");
       return;
     }
 
+    saving = true;
     generateButton.disabled = true;
     shareArea.classList.add("hidden");
-    showStatus(language.value === "es" ? "Generando comprobante PDF..." : "Generating PDF...");
+    showStatus(L("Registrando el pago y generando el comprobante…", "Recording the payment and generating the receipt…"));
 
     try {
+      var provisional = "R-" + localDate().replace(/-/g, "") + "-" + String(Math.floor(1000 + Math.random() * 9000));
+      var offlineNo = "";
+
+      if (!registered) {
+        var body = {
+          id: currentPaymentId,
+          debtId: debtSelect.value,
+          client: client.value.trim(),
+          date: payDate.value,
+          serviceDate: date.value,
+          amount: amount,
+          method: methodSelect.value,
+          receiptNo: "",
+          notes: notesField.value.trim(),
+          service: service.value.trim(),
+          work: work.value.trim(),
+          description: description.value.trim(),
+          lang: language.value
+        };
+
+        try {
+          var res = await S.recordPayment(body, {
+            queuePatch: function (b) { b.receiptNo = provisional; return b; }
+          });
+          registered = res.payment;
+          numberField.value = registered.receiptNo;
+          setLocked(true);
+          setGenerateLabel();
+        } catch (error) {
+          if (error.queued) {
+            // Sin conexión: el PDF se genera con un número provisional y el pago queda en cola.
+            offlineNo = provisional;
+            numberField.value = provisional;
+          } else {
+            throw error;
+          }
+        }
+      }
+
       await createPdf();
       shareArea.classList.remove("hidden");
-      showStatus(
-        language.value === "es"
-          ? "Comprobante generado correctamente."
-          : "Receipt generated successfully.",
-        "success"
-      );
+
+      var spanish = language.value === "es";
+      if (offlineNo) {
+        showStatus(spanish
+          ? "PDF generado, pero el pago quedó pendiente de sincronizar (sin conexión). Usa «Reintentar» cuando vuelvas a tener internet."
+          : "PDF generated, but the payment is queued (offline). Use “Retry” when you are back online.", "error");
+      } else {
+        showStatus(spanish
+          ? "Pago registrado y comprobante generado correctamente."
+          : "Payment recorded and receipt generated successfully.", "success");
+      }
     } catch (error) {
-      console.error("FBG Receipt - PDF:", error);
+      console.error("FBG Receipt - registro/PDF:", error);
       showStatus(error.message || L("No se pudo generar el PDF.", "The PDF could not be generated."), "error");
     } finally {
+      saving = false;
       generateButton.disabled = false;
     }
   });
@@ -477,5 +671,143 @@
     }
   });
 
-  updateLanguage();
+
+  // ---------- imprimir ----------
+  printButton.addEventListener("click", function () {
+    if (!lastBlob) return;
+    var url = URL.createObjectURL(lastBlob);
+    var frame = document.createElement("iframe");
+    frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
+    frame.src = url;
+    var done = false;
+    frame.onload = function () {
+      if (done) return;
+      done = true;
+      try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (e) { window.open(url, "_blank"); }
+      setTimeout(function () { frame.remove(); URL.revokeObjectURL(url); }, 60000);
+    };
+    document.body.appendChild(frame);
+    setTimeout(function () { if (!done) { done = true; window.open(url, "_blank"); } }, 2500);
+  });
+
+  newButton.addEventListener("click", resetReceipt);
+
+  // ---------- deudas abiertas ----------
+  function fillDebts() {
+    var spanish = language.value === "es";
+    var current = debtSelect.value;
+    var open = S.state.debts.filter(function (d) { return d.balance > 0; })
+      .sort(function (a, b) { return a.client.localeCompare(b.client); });
+    var html = '<option value="">' + S.util.esc(spanish ? "— Sin deuda (pago suelto) —" : "— No debt (stand-alone payment) —") + "</option>";
+    open.forEach(function (d) {
+      html += '<option value="' + S.util.esc(d.id) + '">' + S.util.esc(d.client + " · " + d.concept.slice(0, 40) + " · " +
+        (spanish ? "saldo " : "balance ") + S.util.fmt(d.balance)) + "</option>";
+    });
+    // Si el pago registrado pertenece a una deuda ya saldada, mantenerla visible
+    if (registered && registered.debtId && !open.some(function (d) { return d.id === registered.debtId; })) {
+      var dd = S.debtById(registered.debtId);
+      if (dd) html += '<option value="' + S.util.esc(dd.id) + '">' + S.util.esc(dd.client + " · " + dd.concept.slice(0, 40)) + "</option>";
+    }
+    debtSelect.innerHTML = html;
+    debtSelect.value = registered ? registered.debtId : (Array.prototype.some.call(debtSelect.options, function (o) { return o.value === current; }) ? current : "");
+    applyDebt(false);
+  }
+
+  function applyDebt(userChanged) {
+    var spanish = language.value === "es";
+    var d = debtSelect.value ? S.debtById(debtSelect.value) : null;
+    if (d && !registered) {
+      client.value = d.client;
+      client.readOnly = true;
+      price.max = String(d.balance);
+      if (userChanged && !price.value) price.value = d.balance.toFixed(2);
+      debtInfo.classList.remove("hidden");
+      debtInfo.textContent = (spanish ? "Saldo pendiente: " : "Outstanding balance: ") + S.util.fmt(d.balance) +
+        " (" + (spanish ? "total " : "total ") + S.util.fmt(d.total) + ")";
+    } else {
+      if (!registered) client.readOnly = false;
+      price.removeAttribute("max");
+      debtInfo.classList.toggle("hidden", !d);
+      if (d) debtInfo.textContent = (spanish ? "Saldo pendiente: " : "Outstanding balance: ") + S.util.fmt(d.balance);
+    }
+  }
+
+  debtSelect.addEventListener("change", function () { applyDebt(true); shareArea.classList.add("hidden"); lastBlob = null; });
+
+  // ---------- historial ----------
+  function renderHistory() {
+    var spanish = language.value === "es";
+    var q = historySearch.value.trim().toLowerCase();
+    var list = S.state.payments.filter(function (p) {
+      return !q || (p.receiptNo + " " + p.client).toLowerCase().indexOf(q) !== -1;
+    }).sort(function (a, b) { return (b.date + b.createdAt).localeCompare(a.date + a.createdAt); });
+
+    if (!list.length) {
+      historyList.innerHTML = '<p class="hist-empty">' + S.util.esc(S.state.loaded
+        ? (spanish ? "Aún no hay comprobantes registrados." : "No receipts recorded yet.")
+        : (spanish ? "Cargando historial…" : "Loading history…")) + "</p>";
+      return;
+    }
+
+    historyList.innerHTML = list.map(function (p) {
+      var d = p.debtId ? S.debtById(p.debtId) : null;
+      return '<article class="hist-card">' +
+        '<div class="hist-main"><strong>' + S.util.esc(p.receiptNo) + " · " + S.util.esc(p.client) + "</strong>" +
+        "<span>" + S.util.esc(p.date) + " · " + S.util.esc(S.util.fmt(p.amount)) + " · " + S.util.esc(methodLabel(p.method, spanish)) +
+        (d ? " · " + S.util.esc(spanish ? "saldo " : "balance ") + S.util.esc(S.util.fmt(d.balance)) : "") + "</span></div>" +
+        '<div class="hist-actions"><button type="button" class="secondary-action" data-id="' + S.util.esc(p.id) + '">' +
+        S.util.esc(spanish ? "Ver / imprimir" : "View / print") + "</button></div></article>";
+    }).join("");
+  }
+
+  historyList.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-id]");
+    if (b) openForPayment(b.dataset.id);
+  });
+  historySearch.addEventListener("input", renderHistory);
+
+  // ---------- cargar un pago ya registrado (reimprimir o venir desde Contabilidad) ----------
+  async function openForPayment(paymentId) {
+    openPanel();
+    if (!S.state.loaded) { try { await S.refresh(); } catch (e) {} }
+    var p = S.paymentById(paymentId);
+    if (!p) { showStatus(L("No se encontró el pago.", "Payment not found."), "error"); return; }
+
+    registered = p;
+    currentPaymentId = p.id;
+    language.value = p.lang === "es" ? "es" : "en";
+    fillDebts();
+    client.value = p.client;
+    date.value = p.serviceDate || p.date;
+    payDate.value = p.date;
+    methodSelect.value = p.method;
+    service.value = p.service;
+    work.value = p.work;
+    description.value = p.description;
+    notesField.value = p.notes;
+    price.value = Number(p.amount).toFixed(2);
+    numberField.value = p.receiptNo;
+    debtSelect.value = p.debtId || "";
+    updateLanguage();
+    setLocked(true);
+
+    try {
+      await createPdf();
+      shareArea.classList.remove("hidden");
+      showStatus(language.value === "es" ? "Comprobante listo para descargar, compartir o imprimir." : "Receipt ready to download, share or print.", "success");
+    } catch (e) {
+      showStatus(e.message, "error");
+    }
+    panel.scrollTop = 0;
+  }
+
+  window.FBGReceipts = { openForPayment: openForPayment };
+
+  S.on(function () {
+    fillDebts();
+    renderHistory();
+  });
+  S.syncBar(byId("receiptSync"));
+
+  resetReceipt();
 })();

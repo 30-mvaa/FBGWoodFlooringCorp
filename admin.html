@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="FBG Admin">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <title data-i18n="docTitle">Acceso administrativo | FBG Wood Flooring Corp.</title>
-  <link rel="stylesheet" href="admin.css?v=4">
+  <link rel="stylesheet" href="admin.css?v=5">
 </head>
 <body>
   <main class="admin-shell">
@@ -71,6 +71,12 @@
           <p data-i18n="m2Text">Crear presupuestos con servicios, materiales y precios.</p>
           <small data-i18n="openGen">Abrir generador →</small>
         </button>
+        <button type="button" class="module module-action" id="openAccountingButton">
+          <span class="module-number">03</span>
+          <h2 data-i18n="m3Title">Contabilidad</h2>
+          <p data-i18n="m3Text">Deudas, pagos, saldos, historial por cliente y sincronización con Google Sheets.</p>
+          <small data-i18n="openAcc">Abrir contabilidad →</small>
+        </button>
       </div>
 
       <!-- ======== MÓDULO 1 · COMPROBANTES (ventana flotante) ======== -->
@@ -115,10 +121,39 @@
               <textarea id="receiptDescription" name="description" rows="3" maxlength="4000" required></textarea>
             </div>
             <div class="receipt-field">
-              <label for="receiptPrice">Precio (USD)</label>
-              <input id="receiptPrice" name="price" type="number" min="0" step="0.01" placeholder="0.00" required>
+              <label for="receiptPrice">Importe recibido (USD)</label>
+              <input id="receiptPrice" name="price" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required>
+            </div>
+            <div class="receipt-field">
+              <label for="receiptPayDate">Fecha de pago</label>
+              <input id="receiptPayDate" name="payDate" type="date" required>
+            </div>
+            <div class="receipt-field">
+              <label for="receiptMethod">Método de pago</label>
+              <select id="receiptMethod" name="method">
+                <option value="cash">Efectivo</option>
+                <option value="zelle">Zelle</option>
+                <option value="check">Cheque</option>
+                <option value="card">Tarjeta</option>
+                <option value="transfer">Transferencia</option>
+                <option value="other">Otro</option>
+              </select>
+            </div>
+            <div class="receipt-field receipt-field-full">
+              <label for="receiptDebt">Deuda relacionada (opcional)</label>
+              <select id="receiptDebt" name="debt"><option value="">— Sin deuda (pago suelto) —</option></select>
+              <p class="hint hidden" id="receiptDebtInfo"></p>
+            </div>
+            <div class="receipt-field">
+              <label for="receiptNumber">Número de comprobante</label>
+              <input id="receiptNumber" name="number" type="text" readonly>
+            </div>
+            <div class="receipt-field">
+              <label for="receiptNotes">Observaciones (opcional)</label>
+              <input id="receiptNotes" name="notes" type="text" maxlength="1000">
             </div>
           </div>
+          <p class="receipt-lock hidden" id="receiptLockNote" role="status"></p>
 
           <div class="receipt-actions">
             <button type="button" class="secondary-action" id="translateReceiptButton">Translate to Spanish</button>
@@ -129,11 +164,22 @@
             <p id="receiptReadyText">Your PDF is ready.</p>
             <div class="receipt-actions">
               <button type="button" class="secondary-action" id="downloadReceiptButton">Download PDF</button>
+              <button type="button" class="secondary-action" id="printReceiptButton">Print</button>
               <button type="button" class="primary" id="shareReceiptButton">Share PDF</button>
             </div>
           </div>
-          <p class="receipt-privacy" data-i18n="rPrivacy">No guardamos los datos del cliente ni el comprobante en una base de datos. La traducción externa solo recibe los campos de trabajo realizado y descripción.</p>
+          <div class="receipt-actions"><button type="button" class="secondary-action" id="newReceiptButton">Nuevo comprobante</button></div>
+          <p class="receipt-privacy" id="receiptPrivacyText"></p>
         </form>
+
+        <section class="acc-history" aria-labelledby="receiptHistoryTitle">
+          <div class="acc-history-head">
+            <h3 id="receiptHistoryTitle">Historial de comprobantes y pagos</h3>
+            <div class="sync-bar" id="receiptSync"></div>
+          </div>
+          <input id="receiptHistorySearch" type="search" placeholder="Buscar por cliente o número">
+          <div id="receiptHistoryList" class="hist-list"></div>
+        </section>
       </section>
 
 
@@ -142,76 +188,133 @@
         <div class="receipt-heading">
           <div>
             <div class="eyebrow">FBG WOOD FLOORING CORP.</div>
-            <h2>Generador de presupuestos</h2>
-            <p>Prepara una cotización para tu cliente.</p>
+            <h2 data-bl="title">Generador de presupuestos</h2>
+            <p data-bl="intro">Crea, guarda y consulta presupuestos para tus clientes.</p>
           </div>
-          <button type="button" class="logout modal-close" id="closeBudgetButton" aria-label="Cerrar / Close">Volver</button>
+          <button type="button" class="logout modal-close" id="closeBudgetButton" aria-label="Cerrar / Close" data-bl="back">Volver</button>
         </div>
         <form id="budgetForm">
+          <p class="receipt-edit-banner hidden" id="budgetEditBanner" role="status"></p>
           <div class="receipt-field">
-            <label for="budgetLanguage" data-i18n="bLang">Idioma del presupuesto</label>
+            <label for="budgetLanguage" data-bl="lang">Idioma del presupuesto</label>
             <select id="budgetLanguage" name="language">
               <option value="en">English</option>
               <option value="es">Español</option>
             </select>
           </div>
-        <div class="receipt-fields-grid">
+          <div class="receipt-fields-grid">
             <div class="receipt-field">
-              <label for="budgetClient">Cliente</label>
-              <input id="budgetClient" required>
+              <label for="budgetClient" data-bl="client">Cliente</label>
+              <input id="budgetClient" maxlength="120" required>
             </div>
             <div class="receipt-field">
-              <label for="budgetDate">Fecha</label>
+              <label for="budgetNumber" data-bl="number">Número de presupuesto</label>
+              <input id="budgetNumber" maxlength="60" required>
+            </div>
+            <div class="receipt-field">
+              <label for="budgetDate" data-bl="date">Fecha de elaboración</label>
               <input id="budgetDate" type="date" required>
             </div>
             <div class="receipt-field">
-              <label for="budgetNumber">Número de presupuesto</label>
-              <input id="budgetNumber" required>
+              <label for="budgetValid" data-bl="valid">Válido hasta</label>
+              <input id="budgetValid" type="date">
+            </div>
+            <div class="receipt-field">
+              <label for="budgetStatusSelect" data-bl="state">Estado</label>
+              <select id="budgetStatusSelect">
+                <option value="pending">Pendiente</option>
+                <option value="sent">Enviado</option>
+                <option value="approved">Aprobado</option>
+                <option value="rejected">Rechazado</option>
+              </select>
             </div>
             <div class="receipt-field receipt-field-full">
-              <label for="budgetDescription">Descripción del proyecto</label>
-              <textarea id="budgetDescription" required></textarea>
+              <label for="budgetDescription" data-bl="description">Descripción del proyecto / servicio</label>
+              <textarea id="budgetDescription" maxlength="4000" required></textarea>
             </div>
           </div>
           <div class="budget-items-heading">
-            <h3>Servicios y materiales</h3>
-            <button type="button" class="secondary-action" id="addBudgetItem">+ Agregar concepto</button>
+            <h3 data-bl="items">Servicios, materiales y costos</h3>
+            <button type="button" class="secondary-action" id="addBudgetItem" data-bl="add">+ Agregar concepto</button>
           </div>
           <div id="budgetItems" class="budget-items"></div>
           <div class="budget-summary">
-            <div><span>Subtotal</span><strong id="budgetSubtotal">$0.00</strong></div>
+            <div class="sum-line"><span data-bl="subService">Servicios</span><strong id="budgetSubService">$0.00</strong></div>
+            <div class="sum-line"><span data-bl="subMaterial">Materiales</span><strong id="budgetSubMaterial">$0.00</strong></div>
+            <div class="sum-line"><span data-bl="subAdditional">Costos adicionales</span><strong id="budgetSubAdditional">$0.00</strong></div>
+            <div class="sum-line sum-total-line"><span data-bl="subtotal">Subtotal</span><strong id="budgetSubtotal">$0.00</strong></div>
             <div class="receipt-field">
-              <label for="budgetDiscount">Descuento (USD)</label>
-              <input id="budgetDiscount" type="number" min="0" step="0.01" value="0">
+              <label for="budgetDiscount" data-bl="discount">Descuento (USD, opcional)</label>
+              <input id="budgetDiscount" type="number" min="0" step="0.01" inputmode="decimal" value="0">
             </div>
             <div class="budget-grand-total">
-              <span>TOTAL USD</span><strong id="budgetTotal">$0.00</strong>
+              <span data-bl="grandTotal">TOTAL USD</span><strong id="budgetTotal">$0.00</strong>
             </div>
           </div>
           <div class="receipt-field">
-            <label for="budgetNotes">Notas y condiciones</label>
-            <textarea id="budgetNotes" rows="3"></textarea>
+            <label for="budgetNotes" data-bl="notes">Observaciones</label>
+            <textarea id="budgetNotes" rows="3" maxlength="4000"></textarea>
           </div>
           <div class="receipt-actions">
-            <button type="submit" class="primary">Generar presupuesto PDF</button>
-            <button type="button" class="secondary-action" id="downloadBudgetButton">Descargar PDF</button>
-            <button type="button" class="secondary-action" id="shareBudgetButton">Compartir PDF</button>
+            <button type="button" class="primary" id="saveBudgetButton" data-bl="save">Guardar presupuesto</button>
+            <button type="submit" class="secondary-action" data-bl="generate">Generar PDF</button>
+            <button type="button" class="secondary-action" id="downloadBudgetButton" data-bl="download">Descargar PDF</button>
+            <button type="button" class="secondary-action" id="printBudgetButton" data-bl="print">Imprimir</button>
+            <button type="button" class="secondary-action" id="shareBudgetButton" data-bl="share">Compartir PDF</button>
+            <button type="button" class="secondary-action hidden" id="newBudgetButton" data-bl="fresh">Nuevo presupuesto</button>
           </div>
           <p class="receipt-status" id="budgetStatus" role="status"></p>
-          <p class="receipt-privacy">Los datos se utilizan para generar el documento en este dispositivo. No se almacenan en una base de datos.</p>
+          <p class="receipt-privacy" data-bl="privacy"></p>
         </form>
+
+        <section class="acc-history" aria-labelledby="budgetHistoryTitle">
+          <div class="acc-history-head">
+            <h3 id="budgetHistoryTitle" data-bl="history">Historial de presupuestos</h3>
+            <div class="sync-bar" id="budgetSync"></div>
+          </div>
+          <div class="acc-toolbar">
+            <select id="budgetHistoryFilter" aria-label="Estado">
+              <option value="all">Todos los estados</option>
+              <option value="pending">Pendiente</option>
+              <option value="sent">Enviado</option>
+              <option value="approved">Aprobado</option>
+              <option value="rejected">Rechazado</option>
+              <option value="expired">Vencido</option>
+            </select>
+            <input id="budgetHistorySearch" type="search" placeholder="Buscar por cliente o número">
+          </div>
+          <div id="budgetHistoryList" class="hist-list"></div>
+        </section>
+      </section>
+
+      <!-- ======== MÓDULO 3 · CONTABILIDAD (ventana flotante) ======== -->
+      <section class="receipt-panel acc-panel hidden" id="accountingPanel" role="dialog" aria-modal="true" aria-labelledby="accTitle">
+        <div class="receipt-heading">
+          <div>
+            <div class="eyebrow">FBG WOOD FLOORING CORP.</div>
+            <h2 id="accTitle">Contabilidad</h2>
+            <p id="accIntro">Deudas, pagos, saldos y comprobantes en un solo lugar.</p>
+          </div>
+          <button type="button" class="logout modal-close" id="closeAccountingButton" aria-label="Cerrar / Close">Volver</button>
+        </div>
+        <div class="sync-bar" id="accSync"></div>
+        <nav class="acc-tabs" id="accTabs" role="tablist"></nav>
+        <div id="accForm" class="acc-form hidden"></div>
+        <div id="accBody"></div>
       </section>
 
       <!-- Fondo oscuro detrás de la ventana flotante (clic = cerrar) -->
       <div class="modal-backdrop hidden" id="modalBackdrop"></div>
 
-      <p class="dash-foot" data-i18n="foot">Los comprobantes se generan en este dispositivo y no se almacenan en el sistema.</p>
+      <p class="dash-foot" data-i18n="foot">Presupuestos, deudas y pagos se guardan en tu hoja de Google Sheets. Los PDF se generan en este dispositivo.</p>
     </section>
   </main>
   <script src="admin-config.js"></script>
-  <script src="admin.js?v=4"></script>
+  <script src="admin.js?v=5"></script>
+  <script src="store.js?v=1"></script>
   <script src="assets/jspdf.umd.min.js" defer></script>
-  <script src="receipt.js?v=6" defer></script>
-  <script src="budget.js?v=5" defer></script>
+  <script src="receipt.js?v=7" defer></script>
+  <script src="budget.js?v=6" defer></script>
+  <script src="accounting.js?v=1" defer></script>
 </body>
 </html>
