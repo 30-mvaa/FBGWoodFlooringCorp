@@ -403,11 +403,13 @@
     formEl.innerHTML = '<form id="debtForm" class="acc-form-inner"><h3>' + esc(debt ? T("Editar deuda", "Edit debt") : T("Nueva deuda", "New debt")) + "</h3>" +
       '<div class="receipt-fields-grid">' +
       field("fdClient", T("Cliente", "Customer"), '<input id="fdClient" required maxlength="120" value="' + esc(debt ? debt.client : "") + '"' + (linked ? " disabled" : "") + ">") +
-      field("fdRef", T("Referencia (presupuesto o servicio)", "Reference (estimate or service)"), '<input id="fdRef" maxlength="80" value="' + esc(debt ? debt.refNumber : "") + '"' + (linked ? " disabled" : "") + ">") +
       field("fdConcept", T("Concepto", "Concept"), '<input id="fdConcept" required maxlength="300" value="' + esc(debt ? debt.concept : "") + '">', true) +
       field("fdCreated", T("Fecha de registro", "Registration date"), '<input id="fdCreated" type="date" required value="' + esc(debt ? debt.createdDate : today) + '">') +
       field("fdDue", T("Fecha de vencimiento", "Due date"), '<input id="fdDue" type="date" required value="' + esc(due) + '">') +
       field("fdTotal", T("Valor total (USD)", "Total amount (USD)"), '<input id="fdTotal" type="number" min="0.01" step="0.01" inputmode="decimal" required value="' + (debt ? debt.total : "") + '"' + (linked ? " disabled" : "") + ">") +
+      (debt ? "" :
+        field("fdPaid", T("Abona ($)", "Down payment ($)"), '<input id="fdPaid" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">') +
+        field("fdMethod", T("Método del abono", "Payment method"), '<select id="fdMethod">' + Object.keys(METHOD).map(function (k) { return '<option value="' + k + '">' + esc(lbl(METHOD, k)) + "</option>"; }).join("") + "</select>")) +
       "</div>" + (linked ? '<p class="hist-note">' + esc(T("Cuenta generada desde un presupuesto: el cliente y el total no se pueden cambiar.", "Created from an estimate: customer and total cannot be changed.")) + "</p>" : "") +
       '<div class="receipt-actions"><button type="submit" class="primary">' + esc(T("Guardar deuda", "Save debt")) + '</button><button type="button" class="secondary-action" data-act="cancel-form">' + esc(T("Cancelar", "Cancel")) + "</button></div>" +
       '<p class="receipt-status" id="accFormStatus" role="status"></p></form>';
@@ -470,13 +472,38 @@
       var btn = e.target.querySelector("button[type=submit]");
       btn.disabled = true;
       formStatus(T("Guardando en Google Sheets…", "Saving to Google Sheets…"));
+      var existing = S.debtById(form.id);
+      var total = Number($("fdTotal").value);
+      var paid0 = $("fdPaid") ? Number($("fdPaid").value || 0) : 0;
+      if (paid0 < 0 || paid0 > total) {
+        formStatus(T("El abono no puede ser mayor que el valor total.", "The down payment cannot exceed the total."), "error");
+        btn.disabled = false; return;
+      }
       try {
         await S.saveDebt({
-          id: form.id, client: $("fdClient").value.trim(), concept: $("fdConcept").value.trim(), refNumber: $("fdRef").value.trim(),
-          createdDate: $("fdCreated").value, dueDate: $("fdDue").value, total: Number($("fdTotal").value)
+          id: form.id, client: $("fdClient").value.trim(), concept: $("fdConcept").value.trim(), refNumber: existing ? existing.refNumber : "",
+          createdDate: $("fdCreated").value, dueDate: $("fdDue").value, total: total
         });
-        closeForm(); render();
-      } catch (err) { formStatus(err.message, "error"); btn.disabled = false; }
+      } catch (err) { formStatus(err.message, "error"); btn.disabled = false; return; }
+      if (!(paid0 > 0)) { closeForm(); render(); return; }
+      try {
+        var pr = await S.recordPayment({
+          id: form.payId || (form.payId = uid("PAY")), debtId: form.id, client: $("fdClient").value.trim(), date: $("fdCreated").value,
+          amount: paid0, method: $("fdMethod").value, service: $("fdConcept").value.trim().slice(0, 160), notes: "", lang: S.util.lang()
+        });
+        formEl.innerHTML = '<div class="acc-done"><h3>' + esc(T("Deuda y abono registrados", "Debt and payment recorded")) + "</h3><p>" +
+          esc(fmt(pr.payment.amount) + " · " + pr.payment.client + " · " + pr.payment.receiptNo) + "</p>" +
+          (pr.debt ? "<p>" + esc(T("Saldo pendiente: ", "Outstanding balance: ") + fmt(pr.debt.balance)) + "</p>" : "") +
+          '<div class="receipt-actions"><button type="button" class="primary" data-act="receipt" data-id="' + esc(pr.payment.id) + '">' +
+          esc(T("Generar comprobante", "Generate receipt")) + "</button>" +
+          (pr.debt && pr.debt.balance > 0 ? '<button type="button" class="secondary-action" data-act="pay-debt" data-id="' + esc(pr.debt.id) + '">' + esc(T("Registrar otro abono", "Record another payment")) + "</button>" : "") +
+          '<button type="button" class="secondary-action" data-act="cancel-form">' + esc(T("Cerrar", "Close")) + "</button></div></div>";
+        render();
+      } catch (err2) {
+        render();
+        formStatus(T("La deuda se guardó, pero el abono no: ", "The debt was saved, but the payment was not: ") + err2.message + " " + T("Regístralo con el botón Abonar.", "Record it with the Add payment button."), "error");
+        btn.disabled = false;
+      }
       return;
     }
 
